@@ -6,6 +6,8 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import type { TemplateConfig } from "@/lib/templates";
 import { getStoredAttribution, track } from "@/lib/analytics";
+import { createPublicDraftId, savePublicDraft } from "@/lib/public-cv-draft";
+import { getDefaultThemeId } from "@/lib/templates/registry";
 import CustomerQuote from "@/components/CustomerQuote";
 import HowToMakeCv from "@/components/home/HowToMakeCv";
 import PublicEditorSection from "@/components/public-editor/PublicEditorSection";
@@ -136,14 +138,51 @@ export default function HomePageClient({
                 body: formData,
             });
 
-            const data = await response.json();
+            const data = await response.json().catch(() => null);
 
             if (!response.ok) {
                 if (response.status === 401) {
-                    router.push(`/login?next=${encodeURIComponent('/')}`);
-                    return;
+                    const fallbackNext = "/editor?template=professional&startSource=home_upload&upload=1";
+                    const publicFormData = new FormData();
+                    publicFormData.append("file", file);
+                    const publicRes = await fetch("/api/public/cv/parse", {
+                        method: "POST",
+                        headers: { "x-werkcv-language": "nl" },
+                        body: publicFormData,
+                    });
+                    const publicData = await publicRes.json().catch(() => null);
+
+                    if (publicRes.ok && publicData?.data) {
+                        const draftId = createPublicDraftId();
+                        const saved = savePublicDraft({
+                            version: 1,
+                            draftId,
+                            data: publicData.data,
+                            templateId: "professional",
+                            colorThemeId: getDefaultThemeId("professional"),
+                            uiLanguage: "nl",
+                            flow: "consumer",
+                            source: "home_hero_upload",
+                            startSource: "home_upload",
+                            updatedAt: new Date().toISOString(),
+                        });
+                        if (saved.ok) {
+                            const claimPath = `/editor/claim?draftId=${encodeURIComponent(draftId)}&flow=consumer&intent=resume`;
+                            router.push(`/login?next=${encodeURIComponent(claimPath)}`);
+                            return;
+                        }
+                        router.push(`/login?next=${encodeURIComponent(fallbackNext)}`);
+                        return;
+                    }
+
+                    if (publicRes.status === 429) {
+                        router.push(`/login?next=${encodeURIComponent(fallbackNext)}`);
+                        return;
+                    }
+
+                    throw new Error(publicData?.error || "We konden dat CV niet lezen. Probeer een PDF- of Word-bestand.");
                 }
-                throw new Error(data.error || "Upload failed");
+                throw new Error(data?.error || "Upload failed");
             }
 
             track('start_cv', { entryPoint: 'home_upload', cvId: data.cvId });
@@ -151,6 +190,10 @@ export default function HomePageClient({
         } catch (err) {
             setError(err instanceof Error ? err.message : "Er ging iets mis");
             setIsUploading(false);
+        } finally {
+            if (fileInputRef.current) {
+                fileInputRef.current.value = "";
+            }
         }
     };
 
