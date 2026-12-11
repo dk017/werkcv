@@ -26,7 +26,7 @@ const faqItems = [
   {
     question: "Is dit gratis?",
     answer:
-      "Je kunt gratis starten en je tekst omzetten. Je betaalt alleen als je later je definitieve cv als PDF wilt downloaden.",
+      `Je kunt gratis starten en je LinkedIn-profiel omzetten en bewerken. Je betaalt alleen eenmalig ${cvDownloadPrice.display} (geen abonnement) als je later je definitieve cv als PDF wilt downloaden.`,
   },
   {
     question: "Werkt dit ook voor een Engels LinkedIn-profiel?",
@@ -36,12 +36,15 @@ const faqItems = [
 ];
 
 export const metadata: Metadata = buildDutchMetadata({
-  title: "CV maken vanuit LinkedIn: profiel gratis omzetten naar cv | WerkCV",
+  title: "LinkedIn naar CV maken (2026): profiel omzetten | WerkCV",
   description:
-    "Maak een cv van je LinkedIn-profiel: upload de LinkedIn-PDF (Opslaan als PDF) of plak je tekst. Je ziet direct een Nederlands cv dat je gratis kunt aanpassen.",
+    `Maak direct een Nederlands cv van je LinkedIn-profiel: upload je LinkedIn-PDF of plak je tekst. Gratis aanpassen, PDF eenmalig ${cvDownloadPrice.display}, geen abonnement.`,
   path: "/tools/linkedin-naar-cv",
   keywords: [
     "linkedin naar cv",
+    "linkedin cv maken",
+    "cv maken van linkedin profiel",
+    "cv maken vanuit linkedin",
     "linkedin profiel omzetten naar cv",
     "cv maken van linkedin",
     "linkedin profiel cv",
