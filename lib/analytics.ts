@@ -605,7 +605,12 @@ export type AnalyticsEvent =
       }
     | {
           event: 'checkout_modal_closed';
-          properties: { cvId: string; reason: 'later_button' | 'close_button' | 'overlay' };
+          properties: {
+              cvId: string;
+              reason: 'later_button' | 'close_button' | 'overlay';
+              uiLanguage?: 'nl' | 'en';
+              priceCopyVariant?: 'plain' | 'pizza' | 'competitor';
+          };
       }
     | {
           event: 'checkout_exit_prompt_shown';

@@ -215,6 +215,12 @@ export default function PurchaseSuccessActions({
           "After confirmation, you can always download again from the editor.",
         )}
       </p>
+      <p className="mt-2 text-xs text-gray-400">
+        {tr(
+          "Betaling verwerkt via Dodo Payments — je betaalbewijs komt via Dodo Payments en \"DODO\" kan op je bankafschrift staan.",
+          "Payment processed via Dodo Payments — your receipt comes from Dodo Payments and \"DODO\" may appear on your bank statement.",
+        )}
+      </p>
     </>
   );
 }

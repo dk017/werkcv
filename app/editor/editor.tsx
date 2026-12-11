@@ -2525,7 +2525,12 @@ export default function Editor({
                                     }
                                 }}
                                 onClose={(reason) => {
-                                    track('checkout_modal_closed', { cvId: id, reason });
+                                    track('checkout_modal_closed', {
+                                        cvId: id,
+                                        reason,
+                                        uiLanguage: isEnglish ? "en" : "nl",
+                                        priceCopyVariant: priceCopyExperiment.variant,
+                                    });
                                     setUnlockModalSource(null);
                                 }}
                             />

@@ -165,7 +165,7 @@ export const productFaqGroups: readonly ProductFaqGroup[] = [
         id: "betaalbewijs",
         question: "Krijg ik een betaalbewijs of factuur?",
         answer:
-          "Dodo Payments verwerkt de betaling, belasting en het betaalbewijs voor de standaard CV-download. Controleer na betaling ook je spammap. Ontbreekt het bewijs, neem dan contact op met het e-mailadres waarmee je betaalde.",
+          "Dodo Payments verwerkt de betaling, belasting en het betaalbewijs voor de standaard CV-download. Op je bankafschrift staat daarom meestal DODO of Dodo Payments (sommige bank-apps koppelen daar automatisch een ander logo of label aan). Controleer na betaling ook je spammap; ontbreekt het bewijs, neem dan contact op met het e-mailadres waarmee je betaalde.",
         href: "/contact",
         linkLabel: "Neem contact op",
       },
