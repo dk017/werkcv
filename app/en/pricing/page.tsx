@@ -275,8 +275,9 @@ export default function EnglishPricingPage() {
               </div>
               <h2 className="text-2xl font-semibold text-[var(--wk-ink)]">Payment methods</h2>
               <p className="mt-3 leading-7 text-[var(--wk-ink-muted)]">
-                Payment is handled in a secure checkout hosted by our configured payment provider.
-                The final available methods are shown there.
+                Payment, VAT receipt, and billing are handled in a secure checkout hosted by{" "}
+                <strong>Dodo Payments</strong> (this name, or &ldquo;DODO&rdquo;, also appears on
+                your bank statement). The final available methods are shown at checkout.
               </p>
               <p className="mt-4 text-sm leading-6 text-[var(--wk-ink-muted)]">
                 Methods vary by country, device, bank, currency and provider configuration. iDEAL,

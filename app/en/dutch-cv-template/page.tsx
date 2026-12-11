@@ -337,6 +337,12 @@ export default function DutchCvTemplatePage() {
                 Compare English templates
               </Link>
               <Link
+                href="/en/editor?upload=1&startSource=en_dutch_cv_template_upload"
+                className="border-4 border-black bg-white px-5 py-3 font-bold text-black transition-transform hover:-translate-y-0.5"
+              >
+                Upload my current CV
+              </Link>
+              <Link
                 href="/en/pricing#payment-methods"
                 className="self-center font-bold underline"
               >
@@ -465,7 +471,7 @@ export default function DutchCvTemplatePage() {
           </p>
           <div className="mt-5 flex flex-wrap gap-3">
             <Link href="/en/templates?startSource=en_dutch_cv_template_resume_format" className="bg-black text-white font-bold px-5 py-3 border-4 border-black">
-              Compare free templates
+              Compare English templates
             </Link>
             <Link href="/en/editor?template=professional&startSource=en_dutch_cv_template_resume_format_editor" className="bg-[#4ECDC4] text-black font-bold px-5 py-3 border-4 border-black">
               Start the English CV

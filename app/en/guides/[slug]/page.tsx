@@ -154,12 +154,10 @@ export default async function EnglishWavePage({ params }: PageProps) {
                 <div className="max-w-4xl mx-auto px-6 py-12">
                     <h1 className="text-4xl md:text-5xl font-black text-gray-900 mb-4">{page.title}</h1>
                     <p className="text-lg text-gray-700">{page.intro}</p>
-                    {isNetherlandsFormatGuide ? (
-                        <p className="mt-4 text-sm font-bold leading-6 text-gray-800">
-                            Use the guide free, build and preview free, and pay {cvDownloadPrice.displayEn}{' '}
-                            including VAT only if you download the final PDF. No subscription.
-                        </p>
-                    ) : null}
+                    <p className="mt-4 text-sm font-bold leading-6 text-gray-800">
+                        Use the guide free, build and preview free, and pay {cvDownloadPrice.displayEn}{' '}
+                        including VAT only if you download the final PDF. No subscription.
+                    </p>
                     <p className="mt-4 text-sm font-semibold text-slate-600">
                         Published by WerkCV
                         {dateModifiedLabel ? ` · Updated ${dateModifiedLabel}` : ''}
@@ -170,7 +168,7 @@ export default async function EnglishWavePage({ params }: PageProps) {
                             Based on Dutch hiring guidance and official sources
                         </div>
                     )}
-                    <div className="mt-8 flex flex-col items-start gap-3 sm:flex-row sm:items-center">
+                    <div className="mt-8 flex flex-col items-start gap-3 sm:flex-row sm:flex-wrap sm:items-center">
                         <TrackedLandingLink
                             href={primaryGuideHref}
                             trackingLocation={`english_guide_hero:${page.slug}`}
@@ -191,6 +189,14 @@ export default async function EnglishWavePage({ params }: PageProps) {
                         ) : null}
                         {isNetherlandsFormatGuide ? (
                             <>
+                                <TrackedLandingLink
+                                    href="/en/editor?upload=1&startSource=en_cv_format_guide_upload"
+                                    trackingLocation="english_guide_hero:cv-format-netherlands-english"
+                                    trackingLabel="upload_current_cv"
+                                    className="inline-flex items-center justify-center gap-2 px-5 py-3 bg-white text-black font-black text-sm border-3 border-black hover:bg-slate-50 transition-colors"
+                                >
+                                    Upload my current CV
+                                </TrackedLandingLink>
                                 <TrackedLandingLink
                                     href="/en/templates?startSource=en_cv_format_guide_templates"
                                     trackingLocation="english_guide_hero:cv-format-netherlands-english"

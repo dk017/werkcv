@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useId } from "react";
+import CustomerQuote from "@/components/CustomerQuote";
 import { cvDownloadPrice } from "@/lib/site-content";
 
 type DownloadUnlockModalProps = {
@@ -37,19 +38,23 @@ export default function DownloadUnlockModal({
 
   const benefits = en
     ? [
-        "Clean, ATS-ready PDF without watermark",
-        "Edit and re-download this CV as often as you like",
-        "One-time payment — no subscription or auto-renewal",
+        "Clean, Dutch-market ATS PDF without watermark",
+        "Switch templates, edit, and re-download this CV anytime",
+        "One-time payment — never a monthly subscription or auto-renewal",
       ]
     : [
         "Strakke, ATS-vriendelijke PDF zonder watermerk",
         "Pas dit cv daarna onbeperkt aan en download opnieuw",
-        "Eenmalig betalen — geen abonnement of verlenging",
+        "Eenmalig betalen — geen abonnement of automatische verlenging",
       ];
 
   const paymentMethods = en
-    ? "Card · Apple Pay · Google Pay · iDEAL"
+    ? "Card · Apple Pay · Google Pay · iDEAL (depending on country)"
     : "iDEAL · Apple Pay · Google Pay · Creditcard";
+
+  const providerNote = en
+    ? "Secure checkout via Dodo Payments (shown as DODO on your statement)."
+    : "Veilig afrekenen via Dodo Payments (ook zichtbaar op je bankafschrift).";
 
   return (
     <div
@@ -61,7 +66,7 @@ export default function DownloadUnlockModal({
         if (event.target === event.currentTarget && !busy) onClose("overlay");
       }}
     >
-      <div className="w-full max-w-md rounded-t-2xl bg-white p-5 shadow-2xl sm:rounded-2xl sm:p-6">
+      <div className="max-h-[92dvh] w-full max-w-md overflow-y-auto rounded-t-2xl bg-white p-5 shadow-2xl sm:rounded-2xl sm:p-6">
         <div className="flex items-start justify-between gap-3">
           <div>
             <p className="text-[11px] font-extrabold uppercase tracking-[0.12em] text-emerald-700">
@@ -87,7 +92,10 @@ export default function DownloadUnlockModal({
             <span className="text-sm font-bold text-slate-800">
               {en ? "One-time download" : "Eenmalige download"}
             </span>
-            <span className="text-2xl font-extrabold text-slate-950">{price}</span>
+            <span className="flex items-baseline gap-1.5">
+              <span className="text-2xl font-extrabold text-slate-950">{price}</span>
+              <span className="text-[11px] font-semibold text-slate-600">{en ? "incl. VAT" : "incl. btw"}</span>
+            </span>
           </div>
           <p className="mt-1 text-xs font-medium text-slate-600">
             {priceAnchorLine || (en ? "No subscription · Instant PDF download" : "Geen abonnement · Direct je PDF downloaden")}
@@ -103,6 +111,8 @@ export default function DownloadUnlockModal({
           ))}
         </ul>
 
+        <CustomerQuote locale={uiLanguage} variant="compact" className="mt-4" />
+
         <div className="mt-5 flex flex-col gap-2">
           <button
             type="button"
@@ -115,6 +125,7 @@ export default function DownloadUnlockModal({
               : en ? `Continue to payment · ${price}` : `Verder naar betalen · ${price}`}
           </button>
           <p className="text-center text-[11px] font-medium text-slate-500">{paymentMethods}</p>
+          <p className="text-center text-[11px] text-slate-500">{providerNote}</p>
           <button
             type="button"
             onClick={() => onClose("later_button")}
