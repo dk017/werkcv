@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { getStoredAttribution, track } from "@/lib/analytics";
+import { sanitizeLoginCodeInput } from "@/lib/login-context";
 import { cvDownloadPrice } from "@/lib/site-content";
 
 // Download without an account (CV-check improve flow): the email and login code are asked here, next
@@ -105,13 +106,15 @@ export default function DownloadDialog({
 
   const requestCode = async (event: FormEvent) => {
     event.preventDefault();
+    const normalizedEmail = email.trim();
+    if (!normalizedEmail) return;
     setLoading(true);
     setError(null);
     try {
       const response = await fetch("/api/auth/request-code", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email, locale }),
+        body: JSON.stringify({ email: normalizedEmail, locale }),
       });
       const data = await response.json().catch(() => null);
       if (!response.ok) {
@@ -120,6 +123,7 @@ export default function DownloadDialog({
         return;
       }
       if (data?.devCode) setDevCode(data.devCode);
+      setEmail(normalizedEmail);
       track("login_code_requested", { locale, nextPath: "/editor/claim" });
       setStep("code");
     } catch {
@@ -132,18 +136,21 @@ export default function DownloadDialog({
 
   const verifyCode = async (event: FormEvent) => {
     event.preventDefault();
+    const cleanedCode = sanitizeLoginCodeInput(code);
+    setCode(cleanedCode);
     setLoading(true);
     setError(null);
     try {
       const response = await fetch("/api/auth/verify-code", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email, code, next: claimPath, locale, attribution: getStoredAttribution() }),
+        body: JSON.stringify({ email: email.trim(), code: cleanedCode, next: claimPath, locale, attribution: getStoredAttribution() }),
       });
       const data = await response.json().catch(() => null);
       if (!response.ok) {
         track("login_failed", { locale, nextPath: "/editor/claim", stage: "verify_code", reason: data?.code === "INVALID_CODE" ? "invalid_code" : data?.code === "RATE_LIMITED" ? "rate_limited" : "server_error" });
         setError(data?.code === "RATE_LIMITED" ? copy.rateLimited : data?.error || copy.verifyError);
+        setLoading(false);
         return;
       }
       track("login_verified", { locale, nextPath: "/editor/claim", isNewUser: data?.isNewUser === true });
@@ -215,7 +222,7 @@ export default function DownloadDialog({
               inputMode="numeric"
               autoComplete="one-time-code"
               value={code}
-              onChange={(event) => setCode(event.target.value)}
+              onChange={(event) => setCode(sanitizeLoginCodeInput(event.target.value))}
               placeholder="123456"
               className="wk-input mt-2 w-full tracking-[0.3em]"
             />
