@@ -213,6 +213,15 @@ export default function AtsCvCheckerPage() {
                                     Handig als je de ATS-uitkomst wilt combineren met vacaturekeywords en sterkere profiel- en ervaringsblokken.
                                 </p>
                             </Link>
+                            <Link
+                                href="/ats-cv-template"
+                                className="rounded-[var(--wk-radius-md)] border border-[var(--wk-border)] bg-[var(--wk-surface-subtle)] p-4 transition-colors hover:bg-[var(--wk-accent-soft)]"
+                            >
+                                <p className="text-sm font-semibold text-[var(--wk-ink)]">ATS cv template (eenkoloms)</p>
+                                <p className="mt-2 text-sm leading-6 text-[var(--wk-ink-muted)]">
+                                    Start direct met een rustige eenkoloms ATS-template zonder tabellen of tekstvakken die parsers verstoren.
+                                </p>
+                            </Link>
                         </div>
                     </section>
 

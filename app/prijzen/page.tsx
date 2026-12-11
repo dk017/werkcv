@@ -15,7 +15,7 @@ import { cvDownloadPrice, cvDownloadPriceCheckedAt } from "@/lib/site-content";
 export const revalidate = 86400;
 
 export const metadata: Metadata = {
-    title: `CV maken kosten: ${cvDownloadPrice.display} per cv, eenmalig betalen | WerkCV`,
+    title: `CV maken kosten: ${cvDownloadPrice.display} eenmalig, geen abonnement | WerkCV`,
     description: `Wat kost een CV maken? Bij WerkCV bouw je gratis en betaal je eenmalig ${cvDownloadPrice.display} bij PDF-download. Geen proefabonnement, maandkosten of automatische verlenging.`,
     keywords: [
         "cv maken kosten",
@@ -215,6 +215,14 @@ export default function PrijzenPage() {
                             className="wk-button wk-button-primary"
                         >
                             Maak gratis je CV
+                        </TrackedLandingLink>
+                        <TrackedLandingLink
+                            href="/editor?upload=1&startSource=nl_pricing_upload"
+                            trackingLocation="prijzen:header_upload"
+                            trackingLabel="Upload bestaand CV"
+                            className="wk-button wk-button-secondary"
+                        >
+                            Upload bestaand CV
                         </TrackedLandingLink>
                         <Link href="#prijs" className="wk-button wk-button-secondary">
                             Bekijk wat je krijgt

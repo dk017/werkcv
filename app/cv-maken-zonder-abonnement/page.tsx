@@ -114,9 +114,9 @@ const relatedLinks = [
     body: "Gebruik deze route als je prijsmodellen naast elkaar wilt zien op basis van wat een eerste download je echt kost.",
   },
   {
-    href: "/cv-maken-zonder-abonnement",
-    title: "CV maken zonder verborgen kosten",
-    body: "Ga hierheen als je vooral wilt weten wanneer je betaalt en wat er niet stilletjes doorloopt.",
+    href: "/tools/linkedin-naar-cv",
+    title: "LinkedIn-profiel omzetten naar cv",
+    body: "Heb je al een LinkedIn-profiel? Zet je LinkedIn-PDF of profieltekst direct om naar een strak cv zonder abonnement.",
   },
   {
     href: "/cv-downloaden-zonder-abonnement",
@@ -137,7 +137,7 @@ const relatedLinks = [
 
 export const metadata: Metadata = {
   title: {
-    absolute: `CV maken zonder abonnement: ${cvDownloadPrice.display} per cv | WerkCV`,
+    absolute: `CV maken zonder abonnement (2026): ${cvDownloadPrice.display} eenmalig | WerkCV`,
   },
   description:
     `CV maken zonder abonnement? Bouw gratis, bekijk je volledige CV en betaal eenmalig ${cvDownloadPrice.display} bij PDF-download. Geen proefabonnement, maandkosten of automatische verlenging.`,
@@ -146,6 +146,7 @@ export const metadata: Metadata = {
     "cv maken geen abonnement",
     "cv builder zonder abonnement",
     "geen abonnement cv maker",
+    "cv maken eenmalig betalen",
   ],
   alternates: {
     canonical: pageUrl,
@@ -155,7 +156,7 @@ export const metadata: Metadata = {
     },
   },
   openGraph: {
-    title: `CV maken zonder abonnement: ${cvDownloadPrice.display} per cv | WerkCV`,
+    title: `CV maken zonder abonnement (2026): ${cvDownloadPrice.display} eenmalig | WerkCV`,
     description:
       `CV maken zonder abonnement? Bouw gratis, bekijk je volledige CV en betaal eenmalig ${cvDownloadPrice.display} bij PDF-download. Geen proefabonnement, maandkosten of automatische verlenging.`,
     url: pageUrl,
@@ -173,7 +174,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: `CV maken zonder abonnement: ${cvDownloadPrice.display} per cv | WerkCV`,
+    title: `CV maken zonder abonnement (2026): ${cvDownloadPrice.display} eenmalig | WerkCV`,
     description:
       `CV maken zonder abonnement? Bouw gratis, bekijk je volledige CV en betaal eenmalig ${cvDownloadPrice.display} bij PDF-download. Geen proefabonnement, maandkosten of automatische verlenging.`,
     images: ["/opengraph-image"],
@@ -251,6 +252,14 @@ export default function CvMakenZonderAbonnementPage() {
                 className="border-4 border-black bg-yellow-400 px-5 py-3 text-base font-black text-black shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] transition-all hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-[2px_2px_0px_0px_rgba(0,0,0,1)]"
               >
                 Maak gratis je cv, betaal pas bij downloaden
+              </TrackedLandingLink>
+              <TrackedLandingLink
+                href="/editor?upload=1&startSource=nl_no_subscription_upload"
+                trackingLocation="cv-maken-zonder-abonnement:hero_upload"
+                trackingLabel="Upload bestaand cv"
+                className="border-4 border-black bg-white px-5 py-3 text-base font-black text-black"
+              >
+                Upload bestaand cv
               </TrackedLandingLink>
               <TrackedLandingLink
                 href="/templates?startSource=nl_no_subscription_templates"

@@ -118,7 +118,12 @@ export default async function ArticlePage({ params }: PageProps) {
                     href: '/cv-check?startSource=nl_guide_cv_fouten',
                     label: 'Check je cv gratis op deze fouten',
                 }
-                : null;
+                : article.slug.startsWith('linkedin-')
+                    ? {
+                        href: '/tools/linkedin-naar-cv',
+                        label: 'Zet je LinkedIn-profiel om naar een cv',
+                    }
+                    : null;
 
     // Resolve related CV examples
     const relatedExamples = article.relatedExampleSlugs
@@ -498,6 +503,26 @@ export default async function ArticlePage({ params }: PageProps) {
                         >
                             Bekijk CV voorbeelden
                         </Link>
+                    </div>
+                    <div className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-xs text-gray-600">
+                        <span>
+                            Gratis bouwen, geen abonnement:{' '}
+                            <Link href="/cv-maken-zonder-abonnement" className="font-semibold text-gray-900 underline underline-offset-4">
+                                CV maken zonder abonnement
+                            </Link>
+                        </span>
+                        <span aria-hidden="true">·</span>
+                        <Link href="/prijzen" className="font-semibold text-gray-900 underline underline-offset-4">
+                            Bekijk prijzen ({cvDownloadPrice.display} eenmalig)
+                        </Link>
+                        {(article.category === 'opmaak' || article.slug.includes('ats')) && (
+                            <>
+                                <span aria-hidden="true">·</span>
+                                <Link href="/ats-cv-template" className="font-semibold text-gray-900 underline underline-offset-4">
+                                    ATS cv template
+                                </Link>
+                            </>
+                        )}
                     </div>
                 </div> : (
                     <div className="mt-12">
