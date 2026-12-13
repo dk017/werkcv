@@ -1,10 +1,13 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { consumerCvPricingFactsById } from "./commercial/consumer-cv-pricing";
 import { PRICE_COPY_VARIANTS, getPriceCopy, isPriceCopyVariant } from "./pricing-copy-experiment";
 import { cvDownloadPrice } from "./site-content";
 
-const FRESH = new Date("2026-09-28T12:00:00Z");
-const STALE = new Date("2027-03-01T12:00:00Z");
+const DAY_MS = 24 * 60 * 60 * 1000;
+const CV_NL_CHECKED_AT_MS = new Date(`${consumerCvPricingFactsById.cv_nl.checkedAt}T12:00:00Z`).getTime();
+const FRESH = new Date(CV_NL_CHECKED_AT_MS + DAY_MS);
+const STALE = new Date(CV_NL_CHECKED_AT_MS + 46 * DAY_MS);
 
 test("every arm uses a clean download button label while keeping the price in preview copy", () => {
   for (const variant of PRICE_COPY_VARIANTS) {
