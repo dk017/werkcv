@@ -54,8 +54,9 @@ export const consumerCvPricingFactSchema = z
 
 export type ConsumerCvPricingFact = z.infer<typeof consumerCvPricingFactSchema>;
 
-const verifiedAt = "2026-10-31";
-const subscriptionPricesVerifiedAt = "2026-10-31";
+const verifiedAt = "2026-12-13";
+const subscriptionPricesVerifiedAt = "2026-12-13";
+const livecareerCheckedAt = "2026-10-31";
 
 const rawConsumerCvPricingFacts: ConsumerCvPricingFact[] = [
   {
@@ -136,7 +137,7 @@ const rawConsumerCvPricingFacts: ConsumerCvPricingFact[] = [
       "De premiumproef wordt automatisch per 4 weken verlengd als je niet annuleert; een pas van 6 maanden voor €44,95 hoef je niet op te zeggen.",
     cancellationRequired: true,
     factualNoteNl:
-      "De gratis route is beperkt tot één CV en brief met TXT-download; premium biedt onbeperkte PDF-downloads.",
+      "De gratis route is beperkt tot één CV en brief met TXT-download en vijf gratis PDF-sjablonen; premium biedt alle sjablonen en onbeperkte PDF-downloads.",
     bestForNl: "Wie bewust meerdere premium documenten en langere toegang nodig heeft.",
   },
   {
@@ -160,7 +161,7 @@ const rawConsumerCvPricingFacts: ConsumerCvPricingFact[] = [
     id: "livecareer",
     providerName: "LiveCareer",
     officialUrl: "https://www.livecareer.nl/gebruiksvoorwaarden",
-    checkedAt: verifiedAt,
+    checkedAt: livecareerCheckedAt,
     status: "temporarily_unverifiable",
     model: "unverified",
     initialPriceTextNl: null,

@@ -271,6 +271,14 @@ export default function GoedkoopsteCvMakerNederlandPage() {
               >
                 Maak eerst gratis je CV
               </TrackedLandingLink>
+              <TrackedLandingLink
+                href="/editor?upload=1&startSource=nl_cheapest_cv_upload"
+                trackingLocation="nl_cheapest_cv_hero"
+                trackingLabel="upload_existing_cv"
+                className="border-4 border-black bg-white px-5 py-3 text-base font-black text-black transition-all hover:bg-yellow-50"
+              >
+                Upload bestaand CV
+              </TrackedLandingLink>
               <Link
                 href="/templates?startSource=nl_cheapest_cv_templates"
                 className="border-4 border-black bg-white px-5 py-3 text-base font-black text-black"

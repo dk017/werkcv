@@ -246,16 +246,24 @@ export default function AlternatiefVoorCvNlPage() {
             </p>
             <div className="mt-6 flex flex-wrap gap-3">
               <TrackedLandingLink
-                href="/editor"
+                href="/editor?template=professional&startSource=alternatief_cv_nl_hero"
                 trackingLocation="alternatief-voor-cv-nl:hero_primary"
                 trackingLabel="Maak gratis je cv zonder abonnement"
                 className="border-4 border-black bg-yellow-400 px-5 py-3 text-base font-black text-black shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] transition-all hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-[2px_2px_0px_0px_rgba(0,0,0,1)]"
               >
                 Maak gratis je cv zonder abonnement
               </TrackedLandingLink>
+              <TrackedLandingLink
+                href="/editor?upload=1&startSource=alternatief_cv_nl_upload"
+                trackingLocation="alternatief-voor-cv-nl:hero_upload"
+                trackingLabel="Upload bestaand cv"
+                className="border-4 border-black bg-white px-5 py-3 text-base font-black text-black transition-all hover:bg-yellow-50"
+              >
+                Upload bestaand cv
+              </TrackedLandingLink>
               <Link
                 href="/cv-gids/werkcv-vs-cv-nl"
-                className="border-4 border-black bg-white px-5 py-3 text-base font-black text-black"
+                className="self-center text-sm font-black underline"
               >
                 Lees de uitgebreide vergelijking
               </Link>

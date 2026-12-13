@@ -9,6 +9,7 @@ import { normalizeBrandCopy } from '@/lib/seo-branding';
 import { getLanguageAlternates } from '@/lib/i18n/route-pairs';
 import { UseExampleButton } from '@/components/cv-voorbeelden/UseExampleButton';
 import { RoleCvPrefillPanel } from '@/components/cv-voorbeelden/RoleCvPrefillPanel';
+import TrackedLandingLink from '@/components/analytics/TrackedLandingLink';
 import { getWavePageRoleConversion } from '@/lib/role-cv-conversions';
 import { cvDownloadPrice } from '@/lib/site-content';
 
@@ -79,7 +80,11 @@ export default async function DutchWavePage({ params }: PageProps) {
     // first screen. Visitors comparing builders mostly want to know what it costs.
     const isComparison = page.slug.startsWith('werkcv-vs-') || page.slug === 'welke-cv-builder-past-bij-jou-in-nederland';
     const heroProofPoints = [
-        roleConversion ? 'Vooraf ingevuld CV-voorbeeld' : 'Maak dit CV in 5 minuten',
+        roleConversion
+            ? 'Vooraf ingevuld CV-voorbeeld'
+            : isComparison
+                ? 'Upload bestaand CV of start nieuw'
+                : 'Maak dit CV in 5 minuten',
         'ATS-vriendelijke templates',
         'Eenmalig betalen, geen abonnement',
     ];
@@ -89,11 +94,17 @@ export default async function DutchWavePage({ params }: PageProps) {
             'Vervang alle voorbeeldgegevens en resultaten door je eigen controleerbare bewijs.',
             'Pas profieltekst en trefwoorden aan op de vacature voordat je de PDF exporteert.',
         ]
-        : [
-            'Kies een rustige template die past bij jouw rol.',
-            'Neem de beste zinnen uit dit voorbeeld direct over in de editor.',
-            'Pas je CV per vacature aan en exporteer daarna als PDF.',
-        ];
+        : isComparison
+            ? [
+                'Start gratis met een nieuw CV of upload direct je bestaande PDF- of Word-CV.',
+                'Kies een rustige, ATS-vriendelijke template en werk je inhoud direct bij.',
+                `Tevreden met het resultaat? Betaal eenmalig ${cvDownloadPrice.display} voor de PDF — zonder abonnement.`,
+            ]
+            : [
+                'Kies een rustige template die past bij jouw rol.',
+                'Neem de beste zinnen uit dit voorbeeld direct over in de editor.',
+                'Pas je CV per vacature aan en exporteer daarna als PDF.',
+            ];
 
     const jsonLd = {
         '@context': 'https://schema.org',
@@ -182,7 +193,7 @@ export default async function DutchWavePage({ params }: PageProps) {
                                 </div>
                             ) : null}
 
-                            <div className="mt-7 flex flex-wrap gap-3">
+                            <div className="mt-7 flex flex-wrap items-center gap-3">
                                 {roleConversion ? (
                                     <UseExampleButton
                                         templateId={roleConversion.templateId}
@@ -192,12 +203,24 @@ export default async function DutchWavePage({ params }: PageProps) {
                                         startSource="role_example_page"
                                     />
                                 ) : isComparison ? (
-                                    <Link
-                                        href={`/editor?template=professional&startSource=vs_${page.slug}`}
-                                        className="wk-button wk-button-primary"
-                                    >
-                                        Maak je cv, gratis beginnen
-                                    </Link>
+                                    <>
+                                        <TrackedLandingLink
+                                            href={`/editor?template=professional&startSource=vs_${page.slug}`}
+                                            trackingLocation={`vs_${page.slug}:hero_primary`}
+                                            trackingLabel="Maak je cv, gratis beginnen"
+                                            className="wk-button wk-button-primary"
+                                        >
+                                            Maak je cv, gratis beginnen
+                                        </TrackedLandingLink>
+                                        <TrackedLandingLink
+                                            href={`/editor?upload=1&startSource=vs_${page.slug}_upload`}
+                                            trackingLocation={`vs_${page.slug}:hero_upload`}
+                                            trackingLabel="Upload bestaand cv"
+                                            className="wk-button wk-button-secondary"
+                                        >
+                                            Upload bestaand cv
+                                        </TrackedLandingLink>
+                                    </>
                                 ) : (
                                     <Link
                                         href={`${page.ctaHref}#quick-start`}
@@ -208,7 +231,11 @@ export default async function DutchWavePage({ params }: PageProps) {
                                 )}
                                 <Link
                                     href="/cv-tips/cv-template-kiezen"
-                                    className="wk-button wk-button-secondary"
+                                    className={
+                                        isComparison
+                                            ? 'text-sm font-bold text-[var(--wk-ink-muted)] underline underline-offset-4 hover:text-[var(--wk-ink)]'
+                                            : 'wk-button wk-button-secondary'
+                                    }
                                 >
                                     Kies de juiste template
                                 </Link>
@@ -251,26 +278,55 @@ export default async function DutchWavePage({ params }: PageProps) {
 
                             <div className="mt-6 flex flex-wrap gap-3">
                                 {roleConversion ? (
-                                    <Link
-                                        href="#prefilled-role-cv"
-                                        className="wk-button wk-button-primary"
-                                    >
-                                        Bekijk wat al is ingevuld
-                                    </Link>
+                                    <>
+                                        <Link
+                                            href="#prefilled-role-cv"
+                                            className="wk-button wk-button-primary"
+                                        >
+                                            Bekijk wat al is ingevuld
+                                        </Link>
+                                        <Link
+                                            href="/"
+                                            className="wk-button wk-button-secondary"
+                                        >
+                                            Hoe maak je een CV?
+                                        </Link>
+                                    </>
+                                ) : isComparison ? (
+                                    <>
+                                        <TrackedLandingLink
+                                            href={`/editor?template=professional&startSource=vs_${page.slug}_aside`}
+                                            trackingLocation={`vs_${page.slug}:aside_primary`}
+                                            trackingLabel="Start met je CV"
+                                            className="wk-button wk-button-primary"
+                                        >
+                                            Start met je CV
+                                        </TrackedLandingLink>
+                                        <TrackedLandingLink
+                                            href={`/editor?upload=1&startSource=vs_${page.slug}_aside_upload`}
+                                            trackingLocation={`vs_${page.slug}:aside_upload`}
+                                            trackingLabel="Upload bestaand cv"
+                                            className="wk-button wk-button-secondary"
+                                        >
+                                            Upload bestaand cv
+                                        </TrackedLandingLink>
+                                    </>
                                 ) : (
-                                    <Link
-                                        href={`${page.ctaHref}#quick-start`}
-                                        className="wk-button wk-button-primary"
-                                    >
-                                        Start met je CV
-                                    </Link>
+                                    <>
+                                        <Link
+                                            href={`${page.ctaHref}#quick-start`}
+                                            className="wk-button wk-button-primary"
+                                        >
+                                            Start met je CV
+                                        </Link>
+                                        <Link
+                                            href="/"
+                                            className="wk-button wk-button-secondary"
+                                        >
+                                            Hoe maak je een CV?
+                                        </Link>
+                                    </>
                                 )}
-                                <Link
-                                    href="/"
-                                    className="wk-button wk-button-secondary"
-                                >
-                                    Hoe maak je een CV?
-                                </Link>
                             </div>
                         </aside>
                     </div>

@@ -3720,7 +3720,7 @@ const dutchEditorialPages: SeoGuidePage[] = [
                 { label: 'Model', value: 'Doorlopend abonnement na de proefperiode van 14 dagen' },
                 { label: 'WerkCV', value: `Gratis bouwen, ${cvDownloadPrice.display} eenmalig per CV voor de PDF. Geen abonnement.` },
             ],
-            checkedOn: '26 november 2026',
+            checkedOn: '13 december 2026',
         },
         sections: [
             {
@@ -3955,7 +3955,7 @@ const dutchEditorialPages: SeoGuidePage[] = [
                 { label: 'Gratis bij CV.nl', value: 'CV opbouwen in de editor; downloaden als PDF vraagt een betaald account. Word is niet beschikbaar.' },
                 { label: 'WerkCV', value: `Gratis bouwen, ${cvDownloadPrice.display} eenmalig per CV voor de PDF. Geen abonnement.` },
             ],
-            checkedOn: '31 oktober 2026',
+            checkedOn: '13 december 2026',
         },
         sections: [
             {
@@ -4206,7 +4206,7 @@ const dutchEditorialPages: SeoGuidePage[] = [
                 { label: 'Gratis bij CVster', value: 'Eén CV en één brief; download als TXT, of als PDF met vijf gratis sjablonen' },
                 { label: 'WerkCV', value: `Gratis bouwen, ${cvDownloadPrice.display} eenmalig per CV voor de PDF. Geen abonnement.` },
             ],
-            checkedOn: '31 oktober 2026',
+            checkedOn: '13 december 2026',
         },
         sections: [
             {
