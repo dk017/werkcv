@@ -5,12 +5,17 @@ import { useState, useRef } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import type { TemplateConfig } from "@/lib/templates";
+import type { CVData } from "@/lib/cv";
 import { getStoredAttribution, track } from "@/lib/analytics";
-import { createPublicDraftId, savePublicDraft } from "@/lib/public-cv-draft";
+import {
+    createPublicDraftId,
+    readPublicDraftIdForSource,
+    savePublicDraft,
+} from "@/lib/public-cv-draft";
 import { getDefaultThemeId } from "@/lib/templates/registry";
 import CustomerQuote from "@/components/CustomerQuote";
 import HowToMakeCv from "@/components/home/HowToMakeCv";
-import PublicEditorSection from "@/components/public-editor/PublicEditorSection";
+import LazyPublicEditorSection from "@/components/public-editor/LazyPublicEditorSection";
 import {
     cvDownloadPrice,
     cvDownloadPriceCheckedAt,
@@ -115,6 +120,7 @@ export default function HomePageClient({
     const [isDragging, setIsDragging] = useState(false);
     const [isUploading, setIsUploading] = useState(false);
     const [error, setError] = useState<string | null>(null);
+    const [publicEditorKey, setPublicEditorKey] = useState(0);
 
     const trackHomepageTemplatesClick = (location: string, label: string) => {
         track('cta_clicked', { location, label });
@@ -143,44 +149,47 @@ export default function HomePageClient({
             if (!response.ok) {
                 if (response.status === 401) {
                     const fallbackNext = "/editor?template=professional&startSource=home_upload&upload=1";
-                    const publicFormData = new FormData();
-                    publicFormData.append("file", file);
+                    const publicForm = new FormData();
+                    publicForm.append("file", file);
                     const publicRes = await fetch("/api/public/cv/parse", {
                         method: "POST",
+                        body: publicForm,
                         headers: { "x-werkcv-language": "nl" },
-                        body: publicFormData,
                     });
-                    const publicData = await publicRes.json().catch(() => null);
-
-                    if (publicRes.ok && publicData?.data) {
-                        const draftId = createPublicDraftId();
-                        const saved = savePublicDraft({
-                            version: 1,
-                            draftId,
-                            data: publicData.data,
-                            templateId: "professional",
-                            colorThemeId: getDefaultThemeId("professional"),
-                            uiLanguage: "nl",
-                            flow: "consumer",
-                            source: "home_hero_upload",
-                            startSource: "home_upload",
-                            updatedAt: new Date().toISOString(),
-                        });
-                        if (saved.ok) {
-                            const claimPath = `/editor/claim?draftId=${encodeURIComponent(draftId)}&flow=consumer&intent=resume`;
-                            router.push(`/login?next=${encodeURIComponent(claimPath)}`);
-                            return;
-                        }
-                        router.push(`/login?next=${encodeURIComponent(fallbackNext)}`);
-                        return;
-                    }
-
                     if (publicRes.status === 429) {
                         router.push(`/login?next=${encodeURIComponent(fallbackNext)}`);
                         return;
                     }
-
-                    throw new Error(publicData?.error || "We konden dat CV niet lezen. Probeer een PDF- of Word-bestand.");
+                    const publicData = (await publicRes.json().catch(() => null)) as {
+                        data?: CVData;
+                        error?: string;
+                    } | null;
+                    if (!publicRes.ok || !publicData?.data) {
+                        throw new Error(publicData?.error || "We konden je cv niet inlezen. Probeer het opnieuw.");
+                    }
+                    const draftId = readPublicDraftIdForSource("public_editor_home_nl") || createPublicDraftId();
+                    const saved = savePublicDraft({
+                        version: 1,
+                        draftId,
+                        data: publicData.data,
+                        templateId: "professional",
+                        colorThemeId: getDefaultThemeId("professional"),
+                        uiLanguage: "nl",
+                        flow: "consumer",
+                        source: "public_editor_home_nl",
+                        startSource: "home_upload",
+                        updatedAt: new Date().toISOString(),
+                    });
+                    if (!saved.ok) {
+                        throw new Error("Je browser kon het concept niet tijdelijk opslaan. Probeer opnieuw of meld je aan.");
+                    }
+                    track("start_cv", { entryPoint: "home_upload_public", cvId: draftId });
+                    setPublicEditorKey((k) => k + 1);
+                    setIsUploading(false);
+                    requestAnimationFrame(() => {
+                        document.getElementById("public-editor")?.scrollIntoView({ behavior: "smooth", block: "start" });
+                    });
+                    return;
                 }
                 throw new Error(data?.error || "Upload failed");
             }
@@ -350,7 +359,8 @@ export default function HomePageClient({
                 </div>
             </section>
 
-            <PublicEditorSection
+            <LazyPublicEditorSection
+                key={publicEditorKey}
                 locale="nl"
                 source="public_editor_home_nl"
             />
@@ -414,7 +424,7 @@ export default function HomePageClient({
                         </div>
                         <div className="wk-card p-4">
                             <dt className="font-semibold text-[var(--wk-ink)]">Betalen</dt>
-                            <dd className="mt-1 text-[var(--wk-ink-muted)]">iDEAL, creditcard, Apple Pay of Google Pay.</dd>
+                            <dd className="mt-1 text-[var(--wk-ink-muted)]">iDEAL, Bancontact, creditcard, Apple Pay of Google Pay.</dd>
                         </div>
                         <div className="wk-card p-4">
                             <dt className="font-semibold text-[var(--wk-ink)]">Voor wie</dt>
@@ -585,7 +595,7 @@ export default function HomePageClient({
             </div>
             <p className="mt-6 text-center text-sm leading-6 text-[var(--wk-ink-muted)]">
                 Meer weten over de maker en de Nederlandse focus?{" "}
-                <Link href="/about" className="font-semibold text-[var(--wk-primary)] underline decoration-[var(--wk-accent)] underline-offset-4">
+                <Link href="/over-ons" className="font-semibold text-[var(--wk-primary)] underline decoration-[var(--wk-accent)] underline-offset-4">
                     Lees over WerkCV
                 </Link>.
             </p>

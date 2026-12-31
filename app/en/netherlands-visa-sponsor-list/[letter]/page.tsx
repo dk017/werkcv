@@ -15,13 +15,16 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!isLetter(letter)) return { title: "Page not found | WerkCV" };
   const label = LETTER_LABEL(letter.toLowerCase());
   const key = letter.toLowerCase();
-  return buildEnglishMetadata({
-    title: `Recognised Sponsors Starting with ${label}: Netherlands Visa Sponsor List`,
-    description: `All organisations on the IND register of recognised sponsors (work and highly skilled migrants) that start with ${label}, with legal name and KvK number.`,
-    path: `/en/netherlands-visa-sponsor-list/${key}`,
-    nlPath: `/erkende-referenten-lijst/${key}`,
-    keywords: [`recognised sponsors starting with ${label.toLowerCase()}`, "netherlands visa sponsor list", "IND recognised sponsors"],
-  });
+  return {
+    ...buildEnglishMetadata({
+      title: `Recognised Sponsors Starting with ${label}: Netherlands Visa Sponsor List`,
+      description: `All organisations on the IND register of recognised sponsors (work and highly skilled migrants) that start with ${label}, with legal name and KvK number.`,
+      path: `/en/netherlands-visa-sponsor-list/${key}`,
+      nlPath: `/erkende-referenten-lijst/${key}`,
+      keywords: [`recognised sponsors starting with ${label.toLowerCase()}`, "netherlands visa sponsor list", "IND recognised sponsors"],
+    }),
+    robots: { index: false, follow: true },
+  };
 }
 
 export default async function NetherlandsVisaSponsorListLetterPage({ params }: Props) {

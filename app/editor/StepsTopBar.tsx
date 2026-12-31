@@ -299,6 +299,7 @@ export default function StepsTopBar({
                             className="inline-flex min-h-10 items-center gap-2 whitespace-nowrap rounded-[10px] bg-[var(--wk-primary)] px-3 text-sm font-bold text-white hover:bg-[var(--wk-primary-hover)] disabled:opacity-50 sm:px-4"
                         >
                             <Icon name="download" size={17} strokeWidth={2} />
+                            <span className="sm:hidden">{isDownloading ? c.busy : "PDF"}</span>
                             <span className="hidden sm:inline">{isDownloading ? c.busy : downloadLabel}</span>
                         </button>
                         {priceCaption ? <span className="mt-0.5 hidden whitespace-nowrap text-[11px] font-medium text-[var(--wk-ink-muted)] md:block">{priceCaption}</span> : null}

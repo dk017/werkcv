@@ -16,7 +16,7 @@ import { authorizeCvDocument, CvAuthorizationError } from '@/lib/workspace/cv-au
 import { saveCvDocumentWithMeaningfulState, type MeaningfulSaveSource } from '@/lib/cv-meaningful-persistence'
 import { revalidatePath } from 'next/cache'
 import { headers } from 'next/headers'
-import { geolocateIp, getClientIp } from '@/lib/geoip'
+import { geolocateIp, getClientIp, getHeaderCountryCode } from '@/lib/geoip'
 import { cvContentVersion } from '@/lib/cv-content-version'
 import { hasCvDownloadAccess } from '@/lib/cv-download-access'
 import {
@@ -565,13 +565,15 @@ export async function getCheckoutURL(
     try {
         let url: string;
         if (paymentProvider === 'dodo') {
-            // Lookup is cached per IP and times out after 1.2s; null falls back to the CV language.
-            const visitorGeo = await geolocateIp(getClientIp({ headers: await headers() }));
+            // Prefer CDN/proxy country header (0ms, no rate limits); fall back to cached IP lookup.
+            const requestHeaders = await headers();
+            const headerCountry = getHeaderCountryCode({ headers: requestHeaders });
+            const visitorCountryCode = headerCountry ?? (await geolocateIp(getClientIp({ headers: requestHeaders })))?.countryCode;
             const checkout = await buildDodoCheckoutURL(
                 cvId,
                 email || user.email,
                 resumeLanguage,
-                visitorGeo?.countryCode,
+                visitorCountryCode,
                 safeProduct
             );
             url = checkout.checkoutUrl;

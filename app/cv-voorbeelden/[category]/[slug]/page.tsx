@@ -41,7 +41,6 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
             canonical: pageUrl,
             languages: {
                 'nl-NL': pageUrl,
-                'en-NL': 'https://werkcv.nl/en/dutch-cv-examples',
                 'x-default': pageUrl,
             },
         },

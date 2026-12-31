@@ -151,10 +151,16 @@ test("Agency checkout metadata carries the 99/300 contract without personal or d
   assert.doesNotMatch(metadataText, /email|cv[_-]?id|candidate|vacancy|proposal/u);
 });
 
-test("Euro-area buyers pay in EUR with their country filled in; local methods wait for DODO_EU_LOCAL_METHODS", async () => {
+test("Euro-area buyers pay in EUR with their country filled in; BE gets Bancontact by default while AT/PT wait for DODO_EU_LOCAL_METHODS", async () => {
   const { buildDodoCheckoutBody } = await dodoModule;
   delete process.env.DODO_EU_LOCAL_METHODS;
-  for (const country of ["BE", "DE", "ES", "PT", "IT"]) {
+  const belgium = buildDodoCheckoutBody("cv-799", undefined, "nl", "BE");
+  assert.equal(belgium.billing_currency, "EUR");
+  assert.deepEqual(belgium.billing_address, { country: "BE" });
+  assert.equal((belgium.allowed_payment_method_types as string[])[0], "bancontact_card");
+  assert.equal((belgium.feature_flags as Record<string, unknown>).allow_discount_code, true);
+
+  for (const country of ["DE", "ES", "PT", "IT"]) {
     const body = buildDodoCheckoutBody("cv-800", undefined, "en", country);
     assert.equal(body.billing_currency, "EUR", country);
     assert.deepEqual(body.billing_address, { country }, country);

@@ -472,10 +472,10 @@ export default function CvMakenZonderAbonnementPage() {
               Geen abonnement betekent bij WerkCV dat je gratis kunt bouwen, pas betaalt bij PDF-download en daarna geen automatische verlenging krijgt. Dat maakt de kosten vooraf duidelijker dan een proefperiode of maandmodel.
             </p>
             <Link
-              href="/cv-maken-zonder-abonnement"
+              href="/prijzen"
               className="mt-5 inline-block border-4 border-black bg-white px-5 py-3 text-base font-black text-black"
             >
-              Bekijk verborgen-kosten uitleg
+              Bekijk prijzen en uitleg
             </Link>
           </article>
         </section>
@@ -501,10 +501,10 @@ export default function CvMakenZonderAbonnementPage() {
               <Link
                 key={item.href}
                 href={item.href}
-                className="block border-2 border-white bg-white/10 p-4 transition-colors hover:bg-white hover:text-black"
+                className="group block border-2 border-white bg-white/10 p-4 text-white transition-colors hover:bg-white hover:text-black"
               >
                 <p className="text-sm font-black">{item.title}</p>
-                <p className="mt-1 text-sm font-medium leading-relaxed text-slate-700">
+                <p className="mt-1 text-sm font-medium leading-relaxed text-slate-200 group-hover:text-slate-700">
                   {item.body}
                 </p>
               </Link>

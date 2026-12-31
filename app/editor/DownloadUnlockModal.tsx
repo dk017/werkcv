@@ -49,8 +49,8 @@ export default function DownloadUnlockModal({
       ];
 
   const paymentMethods = en
-    ? "Card · Apple Pay · Google Pay · iDEAL (depending on country)"
-    : "iDEAL · Apple Pay · Google Pay · Creditcard";
+    ? "Card · Apple Pay · Google Pay · iDEAL · Bancontact"
+    : "iDEAL · Bancontact · Apple Pay · Google Pay · Creditcard";
 
   const providerNote = en
     ? "Secure checkout via Dodo Payments (shown as DODO on your statement)."

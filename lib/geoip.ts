@@ -40,6 +40,18 @@ export function getClientIp(request: { headers: Pick<Headers, "get"> }): string 
   return candidate;
 }
 
+/** Fast, zero-latency country code from reverse-proxy/CDN headers before calling external GeoIP. */
+export function getHeaderCountryCode(request: { headers: Pick<Headers, "get"> }): string | null {
+  const raw =
+    request.headers.get("cf-ipcountry") ||
+    request.headers.get("x-vercel-ip-country") ||
+    request.headers.get("x-country-code") ||
+    "";
+  const normalized = raw.trim().toUpperCase();
+  if (!/^[A-Z]{2}$/.test(normalized) || normalized === "XX" || normalized === "T1") return null;
+  return normalized;
+}
+
 export async function geolocateIp(ip: string | null): Promise<GeoLookupResult | null> {
   if (!ip) return null;
 

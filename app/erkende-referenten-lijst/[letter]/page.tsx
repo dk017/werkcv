@@ -14,11 +14,14 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { letter } = await params;
   if (!isLetter(letter)) return { title: "Pagina niet gevonden | WerkCV" };
   const label = LETTER_LABEL(letter.toLowerCase());
-  return buildDutchMetadata({
-    title: `Erkend referenten die beginnen met ${label}: lijst uit het IND-register`,
-    description: `Alle organisaties in het IND-register van erkend referenten (arbeid en kennismigranten) die beginnen met ${label}, met juridische naam en KvK-nummer.`,
-    path: `/erkende-referenten-lijst/${letter.toLowerCase()}`,
-  });
+  return {
+    ...buildDutchMetadata({
+      title: `Erkend referenten die beginnen met ${label}: lijst uit het IND-register`,
+      description: `Alle organisaties in het IND-register van erkend referenten (arbeid en kennismigranten) die beginnen met ${label}, met juridische naam en KvK-nummer.`,
+      path: `/erkende-referenten-lijst/${letter.toLowerCase()}`,
+    }),
+    robots: { index: false, follow: true },
+  };
 }
 
 export default async function ErkendeReferentenLetterPage({ params }: Props) {

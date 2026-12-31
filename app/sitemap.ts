@@ -12,18 +12,14 @@ import { PRODUCT_DISCOVERY_MODIFIED } from '@/lib/product-discovery';
 export const dynamic = 'force-dynamic';
 export const revalidate = 3600;
 
-// IND register of recognised sponsors: the checker, the A-Z hub and one page per letter, in both languages.
+// IND register of recognised sponsors: index only the interactive checkers and main A-Z hubs
+// (the 54 dynamic per-letter pages are noindex, follow to avoid thin index bloat).
 function sponsorSitemapEntries(baseUrl: string): MetadataRoute.Sitemap {
-    const letters = '0abcdefghijklmnopqrstuvwxyz'.split('');
     const pages: Array<{ path: string; priority: number }> = [
         { path: '/tools/erkend-referent-check', priority: 0.8 },
         { path: '/en/netherlands-visa-sponsor-checker', priority: 0.8 },
         { path: '/erkende-referenten-lijst', priority: 0.75 },
         { path: '/en/netherlands-visa-sponsor-list', priority: 0.75 },
-        ...letters.flatMap((letter) => [
-            { path: `/erkende-referenten-lijst/${letter}`, priority: 0.4 },
-            { path: `/en/netherlands-visa-sponsor-list/${letter}`, priority: 0.4 },
-        ]),
     ];
     return pages.map(({ path, priority }) => ({
         url: `${baseUrl}${path}`,
@@ -57,12 +53,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
             lastModified: new Date(),
             changeFrequency: 'weekly',
             priority: 0.9,
-        },
-        {
-            url: `${baseUrl}/cv-tools-links`,
-            lastModified: new Date(),
-            changeFrequency: 'monthly',
-            priority: 0.55,
         },
         {
             url: `${baseUrl}/profielfoto-cv-maken`,

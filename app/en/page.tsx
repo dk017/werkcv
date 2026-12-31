@@ -6,7 +6,7 @@ import EnglishRoleExampleBand from "./components/EnglishRoleExampleBand";
 import { FAQJsonLd } from "@/components/seo/JsonLd";
 import { cvDownloadPrice } from "@/lib/site-content";
 import CustomerQuote from "@/components/CustomerQuote";
-import PublicEditorSection from "@/components/public-editor/PublicEditorSection";
+import LazyPublicEditorSection from "@/components/public-editor/LazyPublicEditorSection";
 
 export const metadata = buildEnglishMetadata({
   title: "Netherlands CV Template & Format: English CV Builder (2026)",
@@ -432,7 +432,7 @@ export default function EnglishHubPage() {
         </div>
       </section>
 
-      <PublicEditorSection
+      <LazyPublicEditorSection
         locale="en"
         source="public_editor_home_en"
       />

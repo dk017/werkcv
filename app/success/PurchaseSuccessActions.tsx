@@ -187,7 +187,7 @@ export default function PurchaseSuccessActions({
           <div className="rounded-2xl border-2 border-black bg-[#FFFEF9] p-4">
             <p className="text-xs font-black uppercase tracking-wide text-gray-500">{tr("Stap 1", "Step 1")}</p>
             <h2 className="mt-1 text-lg font-black text-gray-900">{tr("Download je CV", "Download your CV")}</h2>
-            <PdfDownloadButton cvId={cvId} language={language} className="mt-4 block w-full rounded-full bg-gray-900 px-6 py-3 text-center text-sm font-bold text-white shadow-md transition hover:bg-black" />
+            <PdfDownloadButton autoDownload cvId={cvId} language={language} className="mt-4 block w-full rounded-full bg-gray-900 px-6 py-3 text-center text-sm font-bold text-white shadow-md transition hover:bg-black" />
           </div>
           <div className="rounded-2xl border-2 border-black bg-[#E9FFFC] p-4">
             <p className="text-xs font-black uppercase tracking-wide text-gray-500">{tr("Stap 2", "Step 2")}</p>
@@ -202,13 +202,32 @@ export default function PurchaseSuccessActions({
         </div>
       ) : (
         <div className="space-y-4">
-          <PdfDownloadButton cvId={cvId} language={language} className="block w-full rounded-full bg-gray-900 px-6 py-3 text-sm font-bold text-white shadow-md transition hover:bg-black" />
+          <PdfDownloadButton autoDownload cvId={cvId} language={language} className="block w-full rounded-full bg-gray-900 px-6 py-3 text-sm font-bold text-white shadow-md transition hover:bg-black" />
           {profilePhotoOffer ? <ProfilePhotoOffer cvId={cvId} language={language} cvPhoto={profilePhotoOffer.cvPhoto} inApp={inApp} /> : null}
-          <Link href={editorPath} className="block w-full rounded-full bg-gray-100 px-6 py-3 text-sm font-bold text-gray-700 transition hover:bg-gray-200">
+          <Link href={editorPath} className="block w-full rounded-full bg-gray-100 px-6 py-3 text-center text-sm font-bold text-gray-700 transition hover:bg-gray-200">
             {tr("Terug naar editor", "Back to editor")}
           </Link>
         </div>
       )}
+      <div className="mt-6 rounded-2xl border border-emerald-200 bg-emerald-50/60 p-4 text-left">
+        <p className="text-sm font-bold text-gray-900">
+          {tr("Hoe beviel WerkCV?", "How was WerkCV for you?")}
+        </p>
+        <p className="mt-1 text-xs leading-relaxed text-gray-600">
+          {tr(
+            "WerkCV is klein en onafhankelijk. Wil je in een paar zinnen op Trustpilot delen hoe het ging? Positief of kritisch, allebei helpt andere werkzoekenden.",
+            "WerkCV is small and independent. Would you share in a few sentences on Trustpilot how it went? Positive or critical, both help other job seekers.",
+          )}
+        </p>
+        <a
+          href={language === "en" ? "https://www.trustpilot.com/evaluate/werkcv.nl" : "https://nl.trustpilot.com/evaluate/werkcv.nl"}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="mt-3 inline-flex items-center gap-1.5 rounded-full border border-emerald-700 bg-white px-4 py-2 text-xs font-bold text-emerald-800 transition hover:bg-emerald-700 hover:text-white"
+        >
+          {tr("Deel je ervaring op Trustpilot →", "Share your experience on Trustpilot →")}
+        </a>
+      </div>
       <p className="mt-8 text-xs text-gray-400">
         {tr(
           "Je kunt na bevestiging altijd opnieuw downloaden via de editor.",

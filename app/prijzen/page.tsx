@@ -93,7 +93,7 @@ const pricingFaqs = [
     },
     {
         question: "Welke betaalmethoden krijg ik te zien?",
-        answer: "De standaard CV-download wordt afgerekend via Dodo Payments. Voor daarvoor geschikte Nederlandse checkouts is iDEAL beschikbaar. Andere getoonde methoden kunnen verschillen per land, apparaat, bank en betaalprovider.",
+        answer: "De standaard CV-download wordt afgerekend via Dodo Payments. Voor Nederland is iDEAL beschikbaar en voor België Bancontact, naast Apple Pay, Google Pay en kaartbetalingen.",
     },
     {
         question: "Is een eenmalige CV-download goedkoper dan een abonnement?",
@@ -108,7 +108,7 @@ const pricingFaqs = [
 const pricingCardFeatures = [
     "Onbeperkt je CV bewerken",
     "13+ professionele templates",
-    "12 kleurthema's per template",
+    "6 kleurthema's per template",
     "ATS-vriendelijk PDF formaat",
     "Direct downloaden na betaling",
     "Later opnieuw downloaden zonder extra betaling",

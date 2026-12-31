@@ -74,8 +74,8 @@ function normalizeCountryCode(countryCode: string | null | undefined): string | 
 }
 
 // Local EUR payment methods. Dodo only shows them with EUR billing and a billing address in that
-// country (docs.dodopayments.com/features/payment-methods). NL is live; BE/AT/PT wait for
-// DODO_EU_LOCAL_METHODS=true until one live checkout session per country has been checked.
+// country (docs.dodopayments.com/features/payment-methods). NL and BE are live by default;
+// AT/PT wait for DODO_EU_LOCAL_METHODS=true until verified.
 const EU_LOCAL_PAYMENT_METHODS: Record<string, string> = {
   NL: "ideal",
   BE: "bancontact_card",
@@ -90,7 +90,7 @@ const EURO_AREA = new Set(["AT", "BE", "CY", "DE", "EE", "ES", "FI", "FR", "GR",
 
 function euroCheckoutCountry(visitorCountry: string | null, resumeLanguage: ResumeLanguage): string | null {
   if (!visitorCountry) return resumeLanguage === "nl" ? "NL" : null;
-  if (visitorCountry === "NL") return "NL";
+  if (visitorCountry === "NL" || visitorCountry === "BE") return visitorCountry;
   return process.env.DODO_EU_LOCAL_METHODS === "true" && EU_LOCAL_PAYMENT_METHODS[visitorCountry] ? visitorCountry : null;
 }
 
@@ -144,7 +144,7 @@ export function buildDodoCheckoutBody(
     },
     feature_flags: {
       allow_currency_selection: !chargeInEuro,
-      allow_discount_code: false,
+      allow_discount_code: true,
       allow_phone_number_collection: false,
     },
     minimal_address: true,

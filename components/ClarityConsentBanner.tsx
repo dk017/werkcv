@@ -70,7 +70,7 @@ export default function ClarityConsentBanner() {
   return (
     <aside
       aria-label={t.label}
-      className="fixed inset-x-3 bottom-3 z-[70] mx-auto max-w-xl rounded-2xl border border-slate-200 bg-white p-4 text-sm text-slate-700 shadow-lg sm:inset-x-auto sm:left-4 sm:mx-0"
+      className="fixed inset-x-3 bottom-[76px] z-[70] mx-auto max-w-xl rounded-2xl border border-slate-200 bg-white p-4 text-sm text-slate-700 shadow-lg sm:inset-x-auto sm:bottom-4 sm:left-4 sm:mx-0"
       style={{ fontFamily: "var(--font-manrope), sans-serif" }}
     >
       <p className="leading-relaxed">
