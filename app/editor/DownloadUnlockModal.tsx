@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useId, useState } from "react";
+import { createPortal } from "react-dom";
 import CustomerQuote from "@/components/CustomerQuote";
 import {
   cvDownloadPrice,
@@ -95,9 +96,10 @@ export default function DownloadUnlockModal({
     includeProfilePhoto: profilePhotoBumpOffered && includeProfilePhoto,
   };
 
-  return (
+  const modalContent = (
     <div
-      className="fixed inset-0 z-[100] flex items-end justify-center bg-slate-950/60 p-0 backdrop-blur-sm sm:items-center sm:p-5"
+      className="fixed inset-0 flex items-end justify-center bg-slate-950/60 p-0 backdrop-blur-sm sm:items-center sm:p-5"
+      style={{ zIndex: 9999 }}
       role="dialog"
       aria-modal="true"
       aria-labelledby={titleId}
@@ -306,4 +308,7 @@ export default function DownloadUnlockModal({
       </div>
     </div>
   );
+
+  if (typeof document === "undefined") return null;
+  return createPortal(modalContent, document.body);
 }

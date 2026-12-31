@@ -3570,7 +3570,7 @@ export default function Editor({
                                     setIsMobilePreviewOpen(false);
                                     void handleDownload("toolbar");
                                 }}
-                                className="inline-flex min-h-11 items-center justify-center rounded-md bg-[var(--wk-primary)] px-4 text-xs font-bold text-white hover:bg-[var(--wk-primary-hover)] disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
+                                className="inline-flex min-h-11 items-center justify-center rounded-md border border-emerald-700 bg-emerald-600 px-4 text-xs font-bold text-white hover:bg-emerald-700 disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
                             >
                                 {isDownloading ? tr("Bezig…", "Working…") : paidDownloadCtaLabel}
                             </button>

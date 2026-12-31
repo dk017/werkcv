@@ -345,6 +345,9 @@ export default function PrijzenPage() {
                             </div>
                         </div>
                     </div>
+                    <p className="mt-5 text-center text-xs font-semibold text-[var(--wk-ink-muted)]">
+                        Veilig eenmalig afrekenen met iDEAL · Bancontact · Apple Pay · Google Pay · Creditcard
+                    </p>
                 </div>
             </section>
 
