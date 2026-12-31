@@ -19,6 +19,8 @@ const COPY = {
     fixed: (done: number, total: number) => `${done} van ${total} verbeterpunten opgelost`,
     emailLabel: "Je e-mailadres",
     emailHint: "We mailen je een code, zo bewaar je je cv.",
+    continueWithGoogle: "Doorgaan met Google",
+    orWithEmail: "of met e-mailcode",
     continue: `Verder naar betalen · ${cvDownloadPrice.display}`,
     sentTo: (email: string) => `We hebben een code gestuurd naar ${email}.`,
     codeLabel: "6-cijferige code",
@@ -40,6 +42,8 @@ const COPY = {
     fixed: (done: number, total: number) => `${done} of ${total} points fixed`,
     emailLabel: "Your email address",
     emailHint: "We email you a code, so your CV is saved.",
+    continueWithGoogle: "Continue with Google",
+    orWithEmail: "or with email code",
     continue: `Continue to payment · ${cvDownloadPrice.displayEn}`,
     sentTo: (email: string) => `We sent a code to ${email}.`,
     codeLabel: "6-digit code",
@@ -74,7 +78,21 @@ export default function DownloadDialog({
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [devCode, setDevCode] = useState<string | null>(null);
+  const [googleEnabled, setGoogleEnabled] = useState(false);
   const firstFieldRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    let active = true;
+    fetch("/api/auth/me", { cache: "no-store", credentials: "same-origin" })
+      .then((res) => res.json().catch(() => null))
+      .then((data: { googleOAuthEnabled?: boolean } | null) => {
+        if (active && data?.googleOAuthEnabled === true) setGoogleEnabled(true);
+      })
+      .catch(() => undefined);
+    return () => {
+      active = false;
+    };
+  }, []);
   const format = (value: number) => new Intl.NumberFormat(locale === "en" ? "en-GB" : "nl-NL", { minimumFractionDigits: 1, maximumFractionDigits: 1 }).format(value);
   const improved = summary && summary.current > summary.first;
 
@@ -185,28 +203,52 @@ export default function DownloadDialog({
         {summary && summary.doneCount > 0 && <p className="mt-2 text-sm font-semibold text-[var(--wk-ink)]">✓ {copy.fixed(summary.doneCount, summary.total)}</p>}
 
         {step === "email" ? (
-          <form onSubmit={requestCode} className="mt-5">
-            <label className="block text-sm font-bold text-[var(--wk-ink)]" htmlFor="download-dialog-email">
-              {copy.emailLabel}
-            </label>
-            <p className="text-xs text-[var(--wk-ink-muted)]">{copy.emailHint}</p>
-            <input
-              ref={firstFieldRef}
-              id="download-dialog-email"
-              type="email"
-              autoComplete="email"
-              maxLength={254}
-              required
-              value={email}
-              onChange={(event) => setEmail(event.target.value)}
-              placeholder={locale === "en" ? "you@example.com" : "jij@voorbeeld.nl"}
-              className="wk-input mt-2 w-full"
-            />
-            {error && <p role="alert" className="mt-2 text-sm text-[var(--wk-danger)]">{error}</p>}
-            <button type="submit" disabled={loading} className="wk-button wk-button-primary mt-3 w-full justify-center py-3 text-base">
-              {loading ? copy.working : copy.continue}
-            </button>
-          </form>
+          <div className="mt-5">
+            {googleEnabled ? (
+              <>
+                <a
+                  href={`/api/auth/google/start?next=${encodeURIComponent(claimPath)}&locale=${locale}`}
+                  onClick={() => track("cta_clicked", { location: "download_dialog", label: "google_oauth_start" })}
+                  className="flex w-full items-center justify-center gap-2.5 rounded-[10px] border border-[var(--wk-border-strong)] bg-white px-4 py-3 text-sm font-bold text-[var(--wk-ink)] transition-colors hover:bg-[var(--wk-surface-subtle)]"
+                >
+                  <svg className="h-4 w-4 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
+                    <path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.2-2.27H12v4.3h6.45a5.52 5.52 0 0 1-2.4 3.62v3h3.88c2.27-2.09 3.56-5.17 3.56-8.65Z" />
+                    <path fill="#34A853" d="M12 24c3.24 0 5.96-1.07 7.95-2.91l-3.88-3c-1.07.72-2.45 1.15-4.07 1.15-3.13 0-5.78-2.11-6.73-4.96H1.26v3.1A12 12 0 0 0 12 24Z" />
+                    <path fill="#FBBC05" d="M5.27 14.28A7.21 7.21 0 0 1 4.9 12c0-.79.14-1.56.37-2.28v-3.1H1.26A12 12 0 0 0 0 12c0 1.94.46 3.77 1.26 5.38l4.01-3.1Z" />
+                    <path fill="#EA4335" d="M12 4.76c1.76 0 3.34.61 4.58 1.8l3.44-3.44C17.95 1.19 15.23 0 12 0A12 12 0 0 0 1.26 6.62l4.01 3.1c.95-2.85 3.6-4.96 6.73-4.96Z" />
+                  </svg>
+                  <span>{copy.continueWithGoogle}</span>
+                </a>
+                <div className="my-3 flex items-center">
+                  <div className="flex-grow border-t border-[var(--wk-border)]" />
+                  <span className="mx-3 shrink-0 text-xs font-medium text-[var(--wk-ink-muted)]">{copy.orWithEmail}</span>
+                  <div className="flex-grow border-t border-[var(--wk-border)]" />
+                </div>
+              </>
+            ) : null}
+            <form onSubmit={requestCode}>
+              <label className="block text-sm font-bold text-[var(--wk-ink)]" htmlFor="download-dialog-email">
+                {copy.emailLabel}
+              </label>
+              <p className="text-xs text-[var(--wk-ink-muted)]">{copy.emailHint}</p>
+              <input
+                ref={firstFieldRef}
+                id="download-dialog-email"
+                type="email"
+                autoComplete="email"
+                maxLength={254}
+                required
+                value={email}
+                onChange={(event) => setEmail(event.target.value)}
+                placeholder={locale === "en" ? "you@example.com" : "jij@voorbeeld.nl"}
+                className="wk-input mt-2 w-full"
+              />
+              {error && <p role="alert" className="mt-2 text-sm text-[var(--wk-danger)]">{error}</p>}
+              <button type="submit" disabled={loading} className="wk-button wk-button-primary mt-3 w-full justify-center py-3 text-base">
+                {loading ? copy.working : copy.continue}
+              </button>
+            </form>
+          </div>
         ) : (
           <form onSubmit={verifyCode} className="mt-5">
             <p className="text-sm text-[var(--wk-ink)]">{copy.sentTo(email)}</p>

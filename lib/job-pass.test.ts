@@ -33,10 +33,11 @@ test("status reports days left and turns inactive at expiry", () => {
   assert.deepEqual(jobPassStatusFrom([]), { active: false, expiresAt: null, daysLeft: 0 });
 });
 
-test("the pass choice is shown from the third CV, or after a pass link", () => {
-  assert.equal(shouldOfferJobPass({ personalCvCount: 1 }), false);
-  assert.equal(shouldOfferJobPass({ personalCvCount: 2, startSource: "home_hero_primary" }), false);
+test("the 90-day application pack option is shown to every buyer with a CV or pass link", () => {
+  assert.equal(shouldOfferJobPass({ personalCvCount: 0 }), false);
+  assert.equal(shouldOfferJobPass({ personalCvCount: 1 }), true);
+  assert.equal(shouldOfferJobPass({ personalCvCount: 2, startSource: "home_hero_primary" }), true);
   assert.equal(shouldOfferJobPass({ personalCvCount: 3 }), true);
-  assert.equal(shouldOfferJobPass({ personalCvCount: 1, startSource: "job_pass_sponsor_list_hub" }), true);
-  assert.equal(shouldOfferJobPass({ personalCvCount: 1, startSource: null }), false);
+  assert.equal(shouldOfferJobPass({ personalCvCount: 0, startSource: "job_pass_sponsor_list_hub" }), true);
+  assert.equal(shouldOfferJobPass({ personalCvCount: 1, startSource: null }), true);
 });

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { track } from "@/lib/analytics";
 import { getTargetVacancySessionKey } from "@/lib/cover-letter-session";
+import { downloadPdfResponse } from "@/lib/pdf-download";
 import type { UiLanguage } from "@/lib/ui-language";
 
 type CoverLetterTone = "professional" | "enthusiastic" | "concise";
@@ -33,6 +34,8 @@ export default function CoverLetterEditor({ cvId, initialTargetRole, uiLanguage,
   const [isLoading, setIsLoading] = useState(true);
   const [isGenerating, setIsGenerating] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
+  const [isDownloadingPdf, setIsDownloadingPdf] = useState(false);
+  const [pdfNotice, setPdfNotice] = useState<{ kind: "payment" | "error"; message: string } | null>(null);
   const [isDirty, setIsDirty] = useState(false);
 
   useEffect(() => {
@@ -87,8 +90,8 @@ export default function CoverLetterEditor({ cvId, initialTargetRole, uiLanguage,
     }
   };
 
-  const handleSave = async () => {
-    if (!isDirty) return;
+  const handleSave = async (): Promise<boolean> => {
+    if (!isDirty) return true;
     setIsSaving(true);
     track("cta_clicked", { location: "cover_letter_workspace", label: "save" });
     try {
@@ -100,15 +103,69 @@ export default function CoverLetterEditor({ cvId, initialTargetRole, uiLanguage,
       const result = await response.json().catch(() => null);
       if (!response.ok) {
         alert(result?.error || tr("Opslaan van sollicitatiebrief mislukt.", "Saving the cover letter failed."));
-        return;
+        return false;
       }
       setCoverLetter(typeof result?.coverLetter === "string" ? result.coverLetter : coverLetter);
       setUpdatedAt(typeof result?.updatedAt === "string" ? result.updatedAt : null);
       setIsDirty(false);
+      return true;
     } catch {
       alert(tr("Opslaan van sollicitatiebrief mislukt.", "Saving the cover letter failed."));
+      return false;
     } finally {
       setIsSaving(false);
+    }
+  };
+
+  const handleDownloadPdf = async () => {
+    if (!coverLetter.trim()) {
+      setPdfNotice({
+        kind: "error",
+        message: tr("Schrijf of genereer eerst een brief voordat je de PDF downloadt.", "Write or generate a cover letter before downloading the PDF."),
+      });
+      return;
+    }
+    setPdfNotice(null);
+    setIsDownloadingPdf(true);
+    track("cta_clicked", { location: "cover_letter_workspace", label: "download_pdf" });
+    try {
+      if (isDirty) {
+        const savedOk = await handleSave();
+        if (!savedOk) return;
+      }
+      const params = new URLSearchParams({ cvId });
+      if (targetRole.trim()) params.set("role", targetRole.trim());
+      if (companyName.trim()) params.set("company", companyName.trim());
+      const response = await fetch(`/api/cover-letter/pdf?${params.toString()}`, {
+        cache: "no-store",
+        credentials: "same-origin",
+      });
+      if (!response.ok) {
+        const errorData = await response.json().catch(() => null);
+        if (errorData?.code === "PAYMENT_REQUIRED") {
+          setPdfNotice({
+            kind: "payment",
+            message: tr(
+              "Ontgrendel eerst je CV of het Compleet Sollicitatiepakket om ook je bijpassende sollicitatiebrief als PDF te downloaden.",
+              "Unlock your CV or the Complete Application Pack first to download your matching cover letter as a PDF.",
+            ),
+          });
+          return;
+        }
+        setPdfNotice({
+          kind: "error",
+          message: tr("PDF genereren mislukt. Probeer het opnieuw.", "Failed to generate the PDF. Please try again."),
+        });
+        return;
+      }
+      await downloadPdfResponse(response);
+    } catch {
+      setPdfNotice({
+        kind: "error",
+        message: tr("PDF downloaden mislukt. Probeer het opnieuw.", "PDF download failed. Please try again."),
+      });
+    } finally {
+      setIsDownloadingPdf(false);
     }
   };
 
@@ -194,16 +251,46 @@ export default function CoverLetterEditor({ cvId, initialTargetRole, uiLanguage,
                   />
                 </label>
               )}
-              <div>
+              <div className="flex flex-wrap items-center gap-3">
                 <button
                   type="button"
-                  onClick={handleSave}
+                  onClick={() => void handleSave()}
                   disabled={!isDirty || isSaving}
                   className="inline-flex min-h-11 items-center rounded-[10px] border border-[var(--wk-border-strong)] bg-white px-4 text-sm font-bold text-[var(--wk-ink)] hover:bg-[var(--wk-surface-subtle)] disabled:cursor-not-allowed disabled:opacity-60"
                 >
                   {isSaving ? tr("Opslaan…", "Saving…") : isDirty ? tr("Brief opslaan", "Save letter") : `✓ ${tr("Opgeslagen", "Saved")}`}
                 </button>
+                <button
+                  type="button"
+                  onClick={() => void handleDownloadPdf()}
+                  disabled={isDownloadingPdf || !coverLetter.trim()}
+                  className="inline-flex min-h-11 items-center rounded-[10px] bg-[var(--wk-primary)] px-4 text-sm font-bold text-white hover:bg-[var(--wk-primary-hover)] disabled:cursor-not-allowed disabled:opacity-60"
+                >
+                  {isDownloadingPdf
+                    ? tr("PDF maken…", "Preparing PDF…")
+                    : tr("Download PDF (in CV-stijl)", "Download PDF (CV design)")}
+                </button>
               </div>
+              {pdfNotice ? (
+                <div
+                  role="alert"
+                  className={`rounded-xl border p-3.5 text-sm ${
+                    pdfNotice.kind === "payment"
+                      ? "border-amber-300 bg-amber-50 text-amber-950"
+                      : "border-red-200 bg-red-50 text-red-800"
+                  }`}
+                >
+                  <p className="font-medium">{pdfNotice.message}</p>
+                  {pdfNotice.kind === "payment" ? (
+                    <Link
+                      href={`${editorHref}&downloadIntent=1`}
+                      className="mt-2 inline-block font-bold underline underline-offset-4"
+                    >
+                      {tr("Ga naar CV om te ontgrendelen →", "Go to CV to unlock →")}
+                    </Link>
+                  ) : null}
+                </div>
+              ) : null}
             </section>
           </div>
         </div>
@@ -296,14 +383,46 @@ export default function CoverLetterEditor({ cvId, initialTargetRole, uiLanguage,
                 className={`${inputClass} mt-4 min-h-[520px] resize-y leading-relaxed`}
               />
             )}
-            <button
-              type="button"
-              onClick={handleSave}
-              disabled={!isDirty || isSaving}
-              className="mt-4 rounded-md border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-800 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50"
-            >
-              {isSaving ? tr("Opslaan...", "Saving...") : isDirty ? tr("Brief opslaan", "Save letter") : `✓ ${tr("Opgeslagen", "Saved")}`}
-            </button>
+            <div className="mt-4 flex flex-wrap items-center gap-3">
+              <button
+                type="button"
+                onClick={() => void handleSave()}
+                disabled={!isDirty || isSaving}
+                className="rounded-md border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-800 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                {isSaving ? tr("Opslaan...", "Saving...") : isDirty ? tr("Brief opslaan", "Save letter") : `✓ ${tr("Opgeslagen", "Saved")}`}
+              </button>
+              <button
+                type="button"
+                onClick={() => void handleDownloadPdf()}
+                disabled={isDownloadingPdf || !coverLetter.trim()}
+                className="rounded-md border border-emerald-700 bg-emerald-600 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                {isDownloadingPdf
+                  ? tr("PDF maken...", "Preparing PDF...")
+                  : tr("Download PDF (in CV-stijl)", "Download PDF (CV design)")}
+              </button>
+            </div>
+            {pdfNotice ? (
+              <div
+                role="alert"
+                className={`mt-3 rounded-md border p-3 text-sm ${
+                  pdfNotice.kind === "payment"
+                    ? "border-amber-300 bg-amber-50 text-amber-950"
+                    : "border-red-200 bg-red-50 text-red-800"
+                }`}
+              >
+                <p className="font-medium">{pdfNotice.message}</p>
+                {pdfNotice.kind === "payment" ? (
+                  <Link
+                    href={`${editorHref}&downloadIntent=1`}
+                    className="mt-1.5 inline-block font-bold underline underline-offset-4"
+                  >
+                    {tr("Ga naar CV om te ontgrendelen →", "Go to CV to unlock →")}
+                  </Link>
+                ) : null}
+              </div>
+            ) : null}
           </section>
         </div>
       </main>

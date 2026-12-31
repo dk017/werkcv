@@ -170,6 +170,7 @@ export default async function EnglishEditorPage({
       workspaceContext={cv.workspaceContext}
       downloadIncluded={cv.downloadIncluded}
       jobPassOffered={cv.jobPassOffered}
+      profilePhotoBumpOffered={cv.profilePhotoBumpOffered}
     />
   );
 }

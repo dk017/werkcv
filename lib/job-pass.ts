@@ -1,6 +1,6 @@
 import { jobPassPrice } from "@/lib/site-content";
 
-/** Order.product for the Sollicitatiepas (€24,99 one-time, 90 days of unlimited CVs). */
+/** Order.product for the Compleet Sollicitatiepakket / Job Search Pass (€19,95 one-time, 90 days). */
 export const JOB_PASS_PRODUCT = "job-pass";
 
 const DAY_MS = 86_400_000;
@@ -12,12 +12,11 @@ export type JobPassStatus = { active: boolean; expiresAt: string | null; daysLef
 // - a CV created before any pass window ends is unlocked, including CVs created before the pass was
 //   bought. It stays unlocked after the pass ends; only CVs created later need a new purchase.
 /**
- * Who sees the pass choice before checkout. Oct 2026: 0 of 19 people chose it, 14 of them had a
- * single CV, and buyers rarely start a new CV after paying (re-editing the paid CV is free). So the
- * choice is only shown to people who already have several CVs, or who came in through a pass link;
- * everyone else goes straight to the single-CV checkout without the extra step.
+ * Who sees the Compleet Sollicitatiepakket option in the unified checkout unlock modal.
+ * Every buyer with at least one CV (or arriving from a pass link) sees the 2-tier choice
+ * (€9,95 single CV vs €19,95 90-day Complete Application Pack).
  */
-export const JOB_PASS_OFFER_MIN_CVS = 3;
+export const JOB_PASS_OFFER_MIN_CVS = 1;
 
 export function shouldOfferJobPass(input: { personalCvCount: number; startSource?: string | null }): boolean {
   if (input.startSource?.startsWith("job_pass_")) return true;

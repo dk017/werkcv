@@ -135,39 +135,16 @@ export async function requestEmailLoginCode(
     return { devCode: code };
 }
 
-export async function verifyEmailLoginCode(
+export async function createSessionForVerifiedEmail(
     emailInput: string,
-    codeInput: string,
     attribution: AttributionSnapshot | null = null
-): Promise<{ token: string; userId: string; isNewUser: boolean } | null> {
+): Promise<{ token: string; userId: string; isNewUser: boolean }> {
     const email = normalizeEmail(emailInput);
-    const code = codeInput.trim();
-    if (!isValidEmail(email) || !/^\d{6}$/.test(code)) return null;
+    if (!isValidEmail(email)) {
+        throw new Error('INVALID_EMAIL');
+    }
 
     const now = new Date();
-    const record = await prisma.loginCode.findFirst({
-        where: {
-            email,
-            usedAt: null,
-            expiresAt: { gt: now },
-        },
-        orderBy: { createdAt: 'desc' },
-    });
-
-    if (!record) return null;
-
-    // At most MAX_CODE_ATTEMPTS tries per code; then it is marked used so it stays dead after a restart.
-    const attempt = countLoginCodeAttempt(record.id);
-    const burn = () => prisma.loginCode.update({ where: { id: record.id }, data: { usedAt: now } });
-    if (!attempt.allowed) {
-        await burn();
-        return null;
-    }
-    if (record.codeHash !== hashValue(code)) {
-        if (attempt.lastAttempt) await burn();
-        return null;
-    }
-
     const existingUser = await prisma.user.findUnique({
         where: { email },
     });
@@ -217,11 +194,6 @@ export async function verifyEmailLoginCode(
         }
     }
 
-    await prisma.loginCode.update({
-        where: { id: record.id },
-        data: { usedAt: now },
-    });
-
     const token = crypto.randomBytes(32).toString('hex');
     await prisma.session.create({
         data: {
@@ -232,6 +204,47 @@ export async function verifyEmailLoginCode(
     });
 
     return { token, userId: user.id, isNewUser };
+}
+
+export async function verifyEmailLoginCode(
+    emailInput: string,
+    codeInput: string,
+    attribution: AttributionSnapshot | null = null
+): Promise<{ token: string; userId: string; isNewUser: boolean } | null> {
+    const email = normalizeEmail(emailInput);
+    const code = codeInput.trim();
+    if (!isValidEmail(email) || !/^\d{6}$/.test(code)) return null;
+
+    const now = new Date();
+    const record = await prisma.loginCode.findFirst({
+        where: {
+            email,
+            usedAt: null,
+            expiresAt: { gt: now },
+        },
+        orderBy: { createdAt: 'desc' },
+    });
+
+    if (!record) return null;
+
+    // At most MAX_CODE_ATTEMPTS tries per code; then it is marked used so it stays dead after a restart.
+    const attempt = countLoginCodeAttempt(record.id);
+    const burn = () => prisma.loginCode.update({ where: { id: record.id }, data: { usedAt: now } });
+    if (!attempt.allowed) {
+        await burn();
+        return null;
+    }
+    if (record.codeHash !== hashValue(code)) {
+        if (attempt.lastAttempt) await burn();
+        return null;
+    }
+
+    await prisma.loginCode.update({
+        where: { id: record.id },
+        data: { usedAt: now },
+    });
+
+    return createSessionForVerifiedEmail(email, attribution);
 }
 
 export function applySessionCookie(response: NextResponse, token: string) {

@@ -18,7 +18,7 @@ const POLAR_API_BASE = POLAR_SERVER === 'sandbox'
     ? 'https://sandbox-api.polar.sh'
     : 'https://api.polar.sh';
 
-const SUPPORTED_ADDONS = ['ats-rewrite', 'cover-letter', 'localization-polish'] as const;
+const SUPPORTED_ADDONS = ['ats-rewrite', 'cover-letter', 'localization-polish', 'profile-photo'] as const;
 export type CheckoutAddon = typeof SUPPORTED_ADDONS[number];
 export const CV_DOWNLOAD_PRODUCT = 'cv-download';
 export const CV_PROFILE_PHOTO_BUNDLE_PRODUCT = 'cv-profile-photo-bundle';

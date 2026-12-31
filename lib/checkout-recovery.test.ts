@@ -67,13 +67,12 @@ test("English checkout recovery eligibility accepts only the exact safe case", (
   );
 });
 
-test("assignment is deterministic with a stable 25 percent holdout", () => {
-  assert.equal(assignCheckoutRecovery("cv-fixed"), assignCheckoutRecovery("cv-fixed"));
-  const assignments = Array.from({ length: 400 }, (_, index) =>
+test("assignment routes 100 percent of eligible abandoners to treatment (no holdout)", () => {
+  assert.equal(assignCheckoutRecovery("cv-fixed"), "treatment");
+  const assignments = Array.from({ length: 100 }, (_, index) =>
     assignCheckoutRecovery(`cv-${index}`),
   );
-  const holdouts = assignments.filter((assignment) => assignment === "holdout").length;
-  assert.ok(holdouts >= 75 && holdouts <= 125, `unexpected holdout count: ${holdouts}`);
+  assert.equal(assignments.every((assignment) => assignment === "treatment"), true);
 });
 
 test("recovery URL is canonical, content-free and HTTPS-only", () => {

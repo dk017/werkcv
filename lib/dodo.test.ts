@@ -243,3 +243,56 @@ test("Dodo product ids map back to the order product", async () => {
   assert.equal(checkoutProductForDodoProductId("agency_product_test"), null);
   assert.equal(checkoutProductForDodoProductId(null), null);
 });
+
+test("Adding AI profile photo bump creates a 2-item Dodo product_cart and appends bundle=profile-photo to return_url", async () => {
+  const { buildDodoCheckoutBody, isDodoEnabledForCheckout, isProfilePhotoBumpOffered } = await dodoModule;
+  const prevProvider = process.env.PAYMENT_PROVIDER;
+  const prevBump = process.env.DODO_PROFILE_PHOTO_BUMP_PRODUCT_ID;
+  process.env.PAYMENT_PROVIDER = "dodo";
+  process.env.DODO_PROFILE_PHOTO_BUMP_PRODUCT_ID = "photo_bump_test";
+  try {
+    assert.equal(isProfilePhotoBumpOffered(), true);
+    assert.equal(isDodoEnabledForCheckout("cv-download", ["profile-photo"]), true);
+    assert.equal(isDodoEnabledForCheckout("job-pass", ["profile-photo"]), true);
+
+    const body = buildDodoCheckoutBody("cv-950", "buyer@example.com", "nl", "NL", "job-pass", true);
+    assert.deepEqual(body.product_cart, [
+      { product_id: "job_pass_product_test", quantity: 1 },
+      { product_id: "photo_bump_test", quantity: 1 },
+    ]);
+    assert.equal(body.return_url, "https://werkcv.nl/success?lang=nl&cvId=cv-950&bundle=profile-photo");
+    const metadata = body.metadata as Record<string, unknown>;
+    assert.equal(metadata.product, "job-pass");
+    assert.equal(metadata.addons_csv, "profile-photo");
+    assert.equal(metadata.includes_profile_photo, "true");
+  } finally {
+    if (prevProvider === undefined) delete process.env.PAYMENT_PROVIDER;
+    else process.env.PAYMENT_PROVIDER = prevProvider;
+    if (prevBump === undefined) delete process.env.DODO_PROFILE_PHOTO_BUMP_PRODUCT_ID;
+    else process.env.DODO_PROFILE_PHOTO_BUMP_PRODUCT_ID = prevBump;
+  }
+});
+
+test("Standalone AI profile photo Dodo checkout uses EUR + iDEAL/Bancontact and project metadata", async () => {
+  const { buildProfilePhotoDodoCheckoutBody, isProfilePhotoDodoOffered } = await dodoModule;
+  const prevProvider = process.env.PAYMENT_PROVIDER;
+  const prevPhoto = process.env.DODO_PROFILE_PHOTO_PRODUCT_ID;
+  process.env.PAYMENT_PROVIDER = "dodo";
+  process.env.DODO_PROFILE_PHOTO_PRODUCT_ID = "photo_standalone_test";
+  try {
+    assert.equal(isProfilePhotoDodoOffered(), true);
+    const body = buildProfilePhotoDodoCheckoutBody("proj-123", "buyer@example.com", "public_nl", "BE");
+    assert.deepEqual(body.product_cart, [{ product_id: "photo_standalone_test", quantity: 1 }]);
+    assert.equal(body.billing_currency, "EUR");
+    assert.deepEqual(body.billing_address, { country: "BE" });
+    assert.equal((body.allowed_payment_method_types as string[])[0], "bancontact_card");
+    const metadata = body.metadata as Record<string, unknown>;
+    assert.equal(metadata.product, "profile-photo");
+    assert.equal(metadata.project_id, "proj-123");
+  } finally {
+    if (prevProvider === undefined) delete process.env.PAYMENT_PROVIDER;
+    else process.env.PAYMENT_PROVIDER = prevProvider;
+    if (prevPhoto === undefined) delete process.env.DODO_PROFILE_PHOTO_PRODUCT_ID;
+    else process.env.DODO_PROFILE_PHOTO_PRODUCT_ID = prevPhoto;
+  }
+});

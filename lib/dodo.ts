@@ -7,15 +7,24 @@ import type { CheckoutAddon, CheckoutProduct } from "@/lib/polar";
 import { AGENCY_PLAN_CODE, getAgencyPlanMetadata } from "@/lib/agency-plan";
 import type { AttributionSnapshot } from "@/lib/attribution";
 import { getAgencyAcquisitionRoute } from "@/lib/agency-acquisition";
+import { profilePhotoToolAnchor, profilePhotoToolBase, type ProfilePhotoReturnTarget } from "@/lib/profile-photo-cv";
 
 const APP_URL = process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000";
 const DODO_API_KEY = process.env.DODO_API_KEY || process.env.DODO_PAYMENTS_API_KEY;
 const DODO_PRODUCT_ID = process.env.DODO_PRODUCT_ID;
 const DODO_AGENCY_PRODUCT_ID = process.env.DODO_AGENCY_PRODUCT_ID;
-// Sollicitatiepas (€24,99 one-time). Unset = the pass is not offered anywhere.
+// Compleet Sollicitatiepakket / Job Search Pass (€19,95 one-time, 90 days). Unset = not offered.
 const DODO_JOB_PASS_PRODUCT_ID = process.env.DODO_JOB_PASS_PRODUCT_ID;
 const DODO_ENVIRONMENT =
   process.env.DODO_ENVIRONMENT || process.env.DODO_PAYMENTS_ENVIRONMENT || "live_mode";
+
+function getDodoProfilePhotoProductId(): string | undefined {
+  return process.env.DODO_PROFILE_PHOTO_PRODUCT_ID?.trim() || undefined;
+}
+
+function getDodoProfilePhotoBumpProductId(): string | undefined {
+  return process.env.DODO_PROFILE_PHOTO_BUMP_PRODUCT_ID?.trim() || getDodoProfilePhotoProductId();
+}
 
 const DODO_API_BASE =
   DODO_ENVIRONMENT === "test_mode" || DODO_ENVIRONMENT === "test"
@@ -49,6 +58,21 @@ export function isJobPassOffered(): boolean {
   return Boolean(process.env.PAYMENT_PROVIDER === "dodo" && DODO_API_KEY && DODO_JOB_PASS_PRODUCT_ID);
 }
 
+export function isProfilePhotoDodoOffered(): boolean {
+  return Boolean(process.env.PAYMENT_PROVIDER === "dodo" && DODO_API_KEY && getDodoProfilePhotoProductId());
+}
+
+export function isProfilePhotoBumpOffered(): boolean {
+  return Boolean(process.env.PAYMENT_PROVIDER === "dodo" && DODO_API_KEY && getDodoProfilePhotoBumpProductId());
+}
+
+export function isProfilePhotoDodoProductId(productId: string | null | undefined): boolean {
+  if (!productId) return false;
+  const standaloneId = getDodoProfilePhotoProductId();
+  const bumpId = getDodoProfilePhotoBumpProductId();
+  return Boolean((standaloneId && productId === standaloneId) || (bumpId && productId === bumpId));
+}
+
 /** Maps a Dodo product id back to our Order.product, so the webhook does not rely on metadata alone. */
 export function checkoutProductForDodoProductId(productId: string | null | undefined): CheckoutProduct | null {
   if (productId && DODO_JOB_PASS_PRODUCT_ID && productId === DODO_JOB_PASS_PRODUCT_ID) return JOB_PASS_CHECKOUT_PRODUCT;
@@ -60,11 +84,15 @@ export function isDodoEnabledForCheckout(
   checkoutProduct: CheckoutProduct,
   selectedAddons: CheckoutAddon[] = []
 ): boolean {
-  if (checkoutProduct === JOB_PASS_CHECKOUT_PRODUCT) return isJobPassOffered() && selectedAddons.length === 0;
+  const unsupportedAddons = selectedAddons.filter((addon) => addon !== "profile-photo");
+  if (unsupportedAddons.length > 0) return false;
+  const wantsPhotoBump = selectedAddons.includes("profile-photo");
+  if (wantsPhotoBump && !isProfilePhotoBumpOffered()) return false;
+
+  if (checkoutProduct === JOB_PASS_CHECKOUT_PRODUCT) return isJobPassOffered();
   return (
     process.env.PAYMENT_PROVIDER === "dodo" &&
-    checkoutProduct === CV_DOWNLOAD_PRODUCT &&
-    selectedAddons.length === 0
+    checkoutProduct === CV_DOWNLOAD_PRODUCT
   );
 }
 
@@ -102,12 +130,23 @@ export function buildDodoCheckoutBody(
   email: string | undefined,
   resumeLanguage: ResumeLanguage = "nl",
   visitorCountryCode?: string | null,
-  checkoutProduct: CheckoutProduct = CV_DOWNLOAD_PRODUCT
+  checkoutProduct: CheckoutProduct = CV_DOWNLOAD_PRODUCT,
+  includeProfilePhotoBump = false
 ): Record<string, unknown> {
   const isJobPass = checkoutProduct === JOB_PASS_CHECKOUT_PRODUCT;
   const productId = isJobPass ? DODO_JOB_PASS_PRODUCT_ID : DODO_PRODUCT_ID;
   if (!productId) {
     throw new Error(isJobPass ? "DODO_JOB_PASS_PRODUCT_ID is not configured" : "DODO_PRODUCT_ID is not configured");
+  }
+
+  const bumpProductId = includeProfilePhotoBump ? getDodoProfilePhotoBumpProductId() : undefined;
+  if (includeProfilePhotoBump && !bumpProductId) {
+    throw new Error("DODO_PROFILE_PHOTO_BUMP_PRODUCT_ID is not configured");
+  }
+
+  const productCart: Array<{ product_id: string; quantity: number }> = [{ product_id: productId, quantity: 1 }];
+  if (bumpProductId) {
+    productCart.push({ product_id: bumpProductId, quantity: 1 });
   }
 
   const visitorCountry = normalizeCountryCode(visitorCountryCode);
@@ -125,18 +164,29 @@ export function buildDodoCheckoutBody(
       ...(chargeInEuro ? [] : ["upi_collect"]),
     ]),
   ];
+  const baseSuccessPath = getSuccessPathForLanguage(resumeLanguage, cvId);
+  const returnUrl = bumpProductId
+    ? `${APP_URL}${baseSuccessPath}${baseSuccessPath.includes("?") ? "&" : "?"}bundle=profile-photo`
+    : `${APP_URL}${baseSuccessPath}`;
+
+  const metadata: Record<string, string | null> = {
+    cv_id: cvId,
+    product: isJobPass ? JOB_PASS_CHECKOUT_PRODUCT : CV_DOWNLOAD_PRODUCT,
+    provider: "dodo",
+    site_host: getDodoSiteHost(),
+  };
+  if (bumpProductId) {
+    metadata.addons_csv = "profile-photo";
+    metadata.includes_profile_photo = "true";
+  }
+
   const body: Record<string, unknown> = {
-    product_cart: [{ product_id: productId, quantity: 1 }],
+    product_cart: productCart,
     allowed_payment_method_types: allowedPaymentMethodTypes,
-    return_url: `${APP_URL}${getSuccessPathForLanguage(resumeLanguage, cvId)}`,
+    return_url: returnUrl,
     // The marker lets the editor ask "what held you back?" (lib/checkout-exit.ts).
     cancel_url: `${APP_URL}${getEditorPathForLanguage(resumeLanguage, cvId)}&${CHECKOUT_CANCEL_PARAM}=${CHECKOUT_CANCEL_VALUE}`,
-    metadata: {
-      cv_id: cvId,
-      product: isJobPass ? JOB_PASS_CHECKOUT_PRODUCT : CV_DOWNLOAD_PRODUCT,
-      provider: "dodo",
-      site_host: getDodoSiteHost(),
-    },
+    metadata,
     customization: {
       show_order_details: true,
       theme: "light",
@@ -175,12 +225,20 @@ export async function buildDodoCheckoutURL(
   email: string | undefined,
   resumeLanguage: ResumeLanguage = "nl",
   visitorCountryCode?: string | null,
-  checkoutProduct: CheckoutProduct = CV_DOWNLOAD_PRODUCT
+  checkoutProduct: CheckoutProduct = CV_DOWNLOAD_PRODUCT,
+  includeProfilePhotoBump = false
 ): Promise<DodoCheckoutResult> {
   if (!DODO_API_KEY) {
     throw new Error("DODO_API_KEY is not configured");
   }
-  const body = buildDodoCheckoutBody(cvId, email, resumeLanguage, visitorCountryCode, checkoutProduct);
+  const body = buildDodoCheckoutBody(
+    cvId,
+    email,
+    resumeLanguage,
+    visitorCountryCode,
+    checkoutProduct,
+    includeProfilePhotoBump
+  );
   const create = (payload: Record<string, unknown>) =>
     fetch(`${DODO_API_BASE}/checkouts`, {
       method: "POST",
@@ -211,6 +269,117 @@ export async function buildDodoCheckoutURL(
   const checkout = (await res.json()) as DodoCheckoutResponse;
   if (!checkout.checkout_url) {
     throw new Error("Dodo checkout URL is missing from response");
+  }
+
+  return {
+    checkoutUrl: checkout.checkout_url,
+    sessionId: checkout.session_id || null,
+    siteHost: getDodoSiteHost(),
+  };
+}
+
+export function buildProfilePhotoDodoCheckoutBody(
+  projectId: string,
+  email: string,
+  returnTarget: ProfilePhotoReturnTarget = "public_nl",
+  visitorCountryCode?: string | null
+): Record<string, unknown> {
+  const productId = getDodoProfilePhotoProductId();
+  if (!productId) {
+    throw new Error("DODO_PROFILE_PHOTO_PRODUCT_ID is not configured");
+  }
+
+  const locale: ResumeLanguage = returnTarget === "public_en" || returnTarget === "app_en" ? "en" : "nl";
+  const visitorCountry = normalizeCountryCode(visitorCountryCode);
+  const euroCountry = euroCheckoutCountry(visitorCountry, locale);
+  const chargeInEuro = Boolean(euroCountry) || Boolean(visitorCountry && EURO_AREA.has(visitorCountry));
+  const localMethod = euroCountry ? EU_LOCAL_PAYMENT_METHODS[euroCountry] : null;
+  const allowedPaymentMethodTypes = [
+    ...new Set([
+      localMethod ?? "ideal",
+      "ideal",
+      "credit",
+      "debit",
+      "apple_pay",
+      "google_pay",
+      ...(chargeInEuro ? [] : ["upi_collect"]),
+    ]),
+  ];
+
+  const body: Record<string, unknown> = {
+    product_cart: [{ product_id: productId, quantity: 1 }],
+    allowed_payment_method_types: allowedPaymentMethodTypes,
+    return_url: `${APP_URL}${profilePhotoToolBase(returnTarget)}?project=${encodeURIComponent(projectId)}&paid=1${profilePhotoToolAnchor(returnTarget)}`,
+    cancel_url: `${APP_URL}${profilePhotoToolBase(returnTarget)}${profilePhotoToolAnchor(returnTarget)}`,
+    customer: { email },
+    metadata: {
+      product: "profile-photo",
+      project_id: projectId,
+      provider: "dodo",
+      site_host: getDodoSiteHost(),
+    },
+    customization: {
+      show_order_details: true,
+      theme: "light",
+      force_language: locale,
+    },
+    feature_flags: {
+      allow_currency_selection: !chargeInEuro,
+      allow_discount_code: true,
+      allow_phone_number_collection: false,
+    },
+    minimal_address: true,
+  };
+
+  if (euroCountry) {
+    body.billing_currency = "EUR";
+    body.billing_address = { country: euroCountry };
+  } else if (visitorCountry && EURO_AREA.has(visitorCountry)) {
+    body.billing_currency = "EUR";
+    body.billing_address = { country: visitorCountry };
+  } else if (visitorCountry) {
+    body.billing_address = { country: visitorCountry };
+  }
+
+  return body;
+}
+
+export async function buildProfilePhotoDodoCheckoutURL(
+  projectId: string,
+  email: string,
+  returnTarget: ProfilePhotoReturnTarget = "public_nl",
+  visitorCountryCode?: string | null
+): Promise<DodoCheckoutResult> {
+  if (!DODO_API_KEY) {
+    throw new Error("DODO_API_KEY is not configured");
+  }
+  const body = buildProfilePhotoDodoCheckoutBody(projectId, email, returnTarget, visitorCountryCode);
+  const create = (payload: Record<string, unknown>) =>
+    fetch(`${DODO_API_BASE}/checkouts`, {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${DODO_API_KEY}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify(payload),
+    });
+
+  let res = await create(body);
+  if (!res.ok && res.status < 500 && (body.billing_address || body.billing_currency)) {
+    const plain: Record<string, unknown> = { ...body, feature_flags: { ...(body.feature_flags as Record<string, unknown>), allow_currency_selection: true } };
+    delete plain.billing_address;
+    delete plain.billing_currency;
+    res = await create(plain);
+  }
+
+  if (!res.ok) {
+    const error = await res.text();
+    throw new Error(`Dodo profile photo checkout failed (${res.status}): ${error}`);
+  }
+
+  const checkout = (await res.json()) as DodoCheckoutResponse;
+  if (!checkout.checkout_url) {
+    throw new Error("Dodo profile photo checkout URL is missing from response");
   }
 
   return {

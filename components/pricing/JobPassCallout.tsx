@@ -14,20 +14,20 @@ type Locale = "nl" | "en";
 const COPY = {
   nl: {
     eyebrow: "Meerdere vacatures?",
-    title: "Solliciteer je op meer vacatures?",
-    body: (pass: string) => `Met de Sollicitatiepas download je ${jobPassPrice.days} dagen lang elke cv die je maakt, voor ${pass}. Eenmalig, verlengt niet.`,
+    title: "Compleet Sollicitatiepakket (90 dagen)",
+    body: (pass: string) => `Met het Compleet Sollicitatiepakket download je ${jobPassPrice.days} dagen lang onbeperkt CV's (PDF & Word) plus bijpassende sollicitatiebrieven voor ${pass}. Eenmalig, verlengt niet.`,
     fine: (single: string) =>
-      `Elke cv die je binnen ${jobPassPrice.days} dagen na betaling maakt, kun je ook daarna nog downloaden. Voordeliger dan ${single} per cv vanaf 4 cv's.`,
-    cta: "Maak je cv en kies de pas bij het afrekenen",
+      `Elke cv die je binnen ${jobPassPrice.days} dagen na betaling maakt, blijft ook daarna beschikbaar. Voordeliger dan ${single} per cv vanaf 3 cv's.`,
+    cta: "Maak je cv en kies het pakket bij het afrekenen",
     href: "/editor?template=professional",
   },
   en: {
-    eyebrow: "More than one job?",
-    title: "Applying to several jobs?",
-    body: (pass: string) => `With the Job Search Pass you download every CV you make for ${jobPassPrice.days} days, for ${pass}. One payment, never renews.`,
+    eyebrow: "Applying to several roles?",
+    title: "Complete Application Pack (90 days)",
+    body: (pass: string) => `With the Complete Application Pack you download unlimited CVs (PDF & Word) plus matching cover letter PDFs for ${jobPassPrice.days} days, for ${pass}. One payment, never renews.`,
     fine: (single: string) =>
-      `Every CV you create within ${jobPassPrice.days} days of payment can still be downloaded after the pass ends. Cheaper than ${single} per CV from the 4th CV.`,
-    cta: "Build your CV and choose the pass at checkout",
+      `Every CV you create within ${jobPassPrice.days} days of payment stays downloadable after the pass ends. Cheaper than ${single} per CV from the 3rd CV.`,
+    cta: "Build your CV and choose the pack at checkout",
     href: "/en/editor?template=professional",
   },
 } as const;

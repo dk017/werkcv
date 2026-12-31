@@ -3,6 +3,8 @@ import { Prisma } from "@prisma/client";
 import { getCurrentUserFromRequest } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { buildProfilePhotoCheckoutURL } from "@/lib/polar";
+import { buildProfilePhotoDodoCheckoutURL, isProfilePhotoDodoOffered } from "@/lib/dodo";
+import { geolocateIp, getClientIp, getHeaderCountryCode } from "@/lib/geoip";
 import { profilePhotoPrice } from "@/lib/site-content";
 import { reportOpsIncident } from "@/lib/ops-alerts";
 import { parseProfilePhotoReturnTarget, profilePhotoToolBase } from "@/lib/profile-photo-cv";
@@ -41,8 +43,23 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: "GENERATE_FIRST" }, { status: 400 });
   }
 
+  const useDodo = isProfilePhotoDodoOffered();
+
   try {
-    const url = await buildProfilePhotoCheckoutURL(project.id, user.email, returnTarget);
+    let url: string;
+    if (useDodo) {
+      const headerCountry = getHeaderCountryCode(request);
+      const visitorCountryCode = headerCountry ?? (await geolocateIp(getClientIp(request)))?.countryCode;
+      const checkout = await buildProfilePhotoDodoCheckoutURL(
+        project.id,
+        user.email,
+        returnTarget,
+        visitorCountryCode
+      );
+      url = checkout.checkoutUrl;
+    } else {
+      url = await buildProfilePhotoCheckoutURL(project.id, user.email, returnTarget);
+    }
 
     await prisma.analyticsEvent.create({
       data: {
@@ -51,6 +68,7 @@ export async function POST(request: NextRequest) {
         properties: {
           projectId: project.id,
           product: "profile-photo",
+          provider: useDodo ? "dodo" : "polar",
           amountCents: profilePhotoPrice.amountCents,
           currency: profilePhotoPrice.currency,
         } as Prisma.InputJsonValue,
@@ -63,7 +81,7 @@ export async function POST(request: NextRequest) {
     await reportOpsIncident({
       event: "ops_checkout_create_failed",
       route: "/api/profile-photo/checkout",
-      stage: "polar_profile_photo_checkout_create",
+      stage: useDodo ? "dodo_profile_photo_checkout_create" : "polar_profile_photo_checkout_create",
       error,
       userId: user.id,
       userEmail: user.email,
@@ -71,6 +89,7 @@ export async function POST(request: NextRequest) {
       context: {
         projectId: project.id,
         product: "profile-photo",
+        provider: useDodo ? "dodo" : "polar",
       },
     });
 

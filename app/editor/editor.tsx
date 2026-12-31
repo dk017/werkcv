@@ -13,7 +13,7 @@ import { createPortal } from "react-dom";
 import { useForm } from "react-hook-form";
 import Link from "next/link";
 import { CVData } from "@/lib/cv";
-import { downloadPdfResponse } from "@/lib/pdf-download";
+import { downloadDocxResponse, downloadPdfResponse } from "@/lib/pdf-download";
 import AiWritingAssistant from "./AiWritingAssistant";
 import type { WritingSelection, WritingChange } from "@/lib/ai-writing-changes";
 import { createCvSaveQueue } from "@/lib/cv-save-queue";
@@ -63,7 +63,7 @@ import CVUploader from "./CVUploader";
 import CvScoreWidget from "./CvScoreWidget";
 import KeywordScannerWidget from "./KeywordScannerWidget";
 import PhotoUpload from "./PhotoUpload";
-import { cvDownloadPrice, jobPassPrice, profilePhotoPrice } from "@/lib/site-content";
+import { cvDownloadPrice, jobPassPrice, profilePhotoBumpPrice, profilePhotoPrice } from "@/lib/site-content";
 import { getProfilePhotoToolPath } from "@/lib/profile-photo-cv";
 import { PhotoTransformation } from "@/components/profile-photo/PhotoBeforeAfter";
 import { profilePhotoExamples } from "@/lib/profile-photo-examples";
@@ -112,7 +112,7 @@ import FullCvPreviewDialog from "./FullCvPreviewDialog";
 import SectionOrderPanel from "./SectionOrderPanel";
 import EditorFeedbackWidget from "./EditorFeedbackWidget";
 import CheckoutExitQuestion from "@/components/checkout/CheckoutExitQuestion";
-import CheckoutPlanSheet, { type CheckoutPlan } from "./CheckoutPlanSheet";
+import type { CheckoutPlan } from "./CheckoutPlanSheet";
 import DownloadUnlockModal from "./DownloadUnlockModal";
 import CustomerQuote from "@/components/CustomerQuote";
 import { markCheckoutPending } from "@/lib/checkout-exit";
@@ -149,8 +149,10 @@ interface EditorProps {
     workspaceSwitcherEnabled?: boolean;
     /** This CV is already paid for (or free): the download button then shows no price. */
     downloadIncluded?: boolean;
-    /** The Sollicitatiepas is for sale and this CV still needs paying: offer it at checkout. */
+    /** The Sollicitatiepas / Compleet Sollicitatiepakket is for sale and this CV still needs paying. */
     jobPassOffered?: boolean;
+    /** Offer the +€6.95 AI Profile Photo order bump inside the checkout unlock modal. */
+    profilePhotoBumpOffered?: boolean;
     aiReviewEnabled?: boolean;
     initialContentVersion?: string;
     mode?: "account" | "public";
@@ -424,6 +426,7 @@ export default function Editor({
     workspaceSwitcherEnabled = false,
     downloadIncluded = false,
     jobPassOffered = false,
+    profilePhotoBumpOffered = false,
     aiReviewEnabled = false,
     initialContentVersion,
     mode = "account",
@@ -528,8 +531,7 @@ export default function Editor({
         return result;
     }, [saveQueue, watch]);
     const [isDownloading, setIsDownloading] = useState(false);
-    // Download source that opened the plan choice (this CV vs Sollicitatiepas); null = closed.
-    const [planSheetSource, setPlanSheetSource] = useState<DownloadSource | null>(null);
+    const [isDownloadingDocx, setIsDownloadingDocx] = useState(false);
     const [unlockModalSource, setUnlockModalSource] = useState<DownloadSource | null>(null);
     const [isStartingCheckout, setIsStartingCheckout] = useState(false);
     const [isPublicEditorFullscreen, setIsPublicEditorFullscreen] = useState(false);
@@ -1922,11 +1924,17 @@ export default function Editor({
         track('quick_build_design_revealed', { cvId: id, completionScore });
     };
 
-    const startCheckout = async (source: DownloadSource, plan: CheckoutPlan = "cv-download") => {
+    const startCheckout = async (
+        source: DownloadSource,
+        plan: CheckoutPlan = "cv-download",
+        includeProfilePhoto = false,
+    ) => {
+        const baseAmountCents = plan === "job-pass" ? jobPassPrice.amountCents : cvDownloadPrice.amountCents;
+        const addons = includeProfilePhoto ? (["profile-photo"] as const) : ([] as const);
         const checkoutEventContext = {
             cvId: id,
             product: plan,
-            amountCents: plan === "job-pass" ? jobPassPrice.amountCents : cvDownloadPrice.amountCents,
+            amountCents: baseAmountCents + (includeProfilePhoto ? profilePhotoBumpPrice.amountCents : 0),
             source,
             variant: CHECKOUT_FLOW_VARIANT,
             experimentVariant: CHECKOUT_FLOW_VARIANT,
@@ -1937,7 +1945,7 @@ export default function Editor({
         };
         track('checkout_start', checkoutEventContext);
         try {
-            const checkoutResult = await getCheckoutURL(id, undefined, [], plan);
+            const checkoutResult = await getCheckoutURL(id, undefined, [...addons], plan);
             if (!checkoutResult.ok && checkoutResult.code === "PASS_ALREADY_ACTIVE") {
                 // A pass bought in another tab already covers this CV: reload so the download is free.
                 track('checkout_failed', { ...checkoutEventContext, reason: checkoutResult.code });
@@ -2048,13 +2056,13 @@ export default function Editor({
                         uiLanguage,
                         ...getEditorSearchContext(),
                     });
-                    if (jobPassOffered) {
-                        setPlanSheetSource(source);
-                        track('checkout_plan_viewed', { cvId: id, source, uiLanguage });
-                    } else if (source === "checkout_exit_question") {
+                    if (source === "checkout_exit_question" && !jobPassOffered && !profilePhotoBumpOffered) {
                         await startCheckout(source);
                     } else {
                         setUnlockModalSource(source);
+                        if (jobPassOffered) {
+                            track('checkout_plan_viewed', { cvId: id, source, uiLanguage });
+                        }
                         track('checkout_modal_viewed', {
                             cvId: id,
                             source: 'pdf_download',
@@ -2088,6 +2096,54 @@ export default function Editor({
             alert(tr("Downloaden is niet gelukt. Probeer opnieuw; je gekochte CV blijft beschikbaar.", "Download failed. Please try again; your purchased CV remains available."));
         } finally {
             setIsDownloading(false);
+        }
+    };
+
+    const handleDownloadDocx = async (source: DownloadSource = "post_completion_tools") => {
+        if (isPublicMode) {
+            await handleDownload(source);
+            return;
+        }
+        setIsDownloadingDocx(true);
+        try {
+            const formData = watch();
+            if (!isReadOnlyWorkspace) {
+                const res = await saveEditorData(formData, "download");
+                if (!res.success) {
+                    alert(tr("Er ging iets mis bij het opslaan.", "Something went wrong while saving."));
+                    return;
+                }
+                maybeTrackCompletion(formData);
+            }
+
+            const response = await fetch(`/api/cv/docx?cvId=${encodeURIComponent(id)}`);
+            if (!response.ok) {
+                const errorData = await response.json().catch(() => null);
+                if (errorData?.code === "PAYMENT_REQUIRED") {
+                    setUnlockModalSource(source);
+                    if (jobPassOffered) {
+                        track('checkout_plan_viewed', { cvId: id, source, uiLanguage });
+                    }
+                    track('checkout_modal_viewed', {
+                        cvId: id,
+                        source: 'pdf_download',
+                        variant: CHECKOUT_FLOW_VARIANT,
+                        experimentVariant: CHECKOUT_FLOW_VARIANT,
+                        priceCopyVariant: priceCopyExperiment.variant,
+                        templateId,
+                        uiLanguage,
+                        ...getEditorSearchContext(),
+                    });
+                    return;
+                }
+                alert(tr("Er ging iets mis bij het maken van het Word-bestand.", "Something went wrong while creating the Word file."));
+                return;
+            }
+            await downloadDocxResponse(response);
+        } catch {
+            alert(tr("Word-downloaden is niet gelukt. Probeer het opnieuw.", "Word download failed. Please try again."));
+        } finally {
+            setIsDownloadingDocx(false);
         }
     };
 
@@ -2492,39 +2548,28 @@ export default function Editor({
                     <div className={isSteps ? "mx-auto flex max-w-[680px] flex-col gap-5 pb-12" : "max-w-3xl mx-auto space-y-4 sm:space-y-6 pb-12"}>
                         {/* On Afronden the list sits under the download block (StepsFinishPanel afterDownload). */}
                         {isSteps && checkTodo && activeStep !== "afronden" ? checkPanel("steps") : null}
-                        {planSheetSource ? (
-                            <CheckoutPlanSheet
-                                uiLanguage={isEnglish ? "en" : "nl"}
-                                busy={isStartingCheckout}
-                                onChoose={async (plan) => {
-                                    track('checkout_plan_selected', { cvId: id, plan, source: planSheetSource, uiLanguage });
-                                    setIsStartingCheckout(true);
-                                    try {
-                                        await startCheckout(planSheetSource, plan);
-                                    } finally {
-                                        setIsStartingCheckout(false);
-                                    }
-                                }}
-                                onClose={(plan) => {
-                                    track('checkout_plan_closed', { cvId: id, plan, source: planSheetSource, uiLanguage });
-                                    setPlanSheetSource(null);
-                                }}
-                            />
-                        ) : null}
                         {unlockModalSource ? (
                             <DownloadUnlockModal
                                 uiLanguage={isEnglish ? "en" : "nl"}
                                 busy={isStartingCheckout}
                                 priceAnchorLine={priceCopyExperiment.copy.previewLine}
-                                onContinue={async () => {
+                                jobPassOffered={jobPassOffered}
+                                profilePhotoBumpOffered={profilePhotoBumpOffered}
+                                onContinue={async ({ plan, includeProfilePhoto }) => {
+                                    if (jobPassOffered) {
+                                        track('checkout_plan_selected', { cvId: id, plan, source: unlockModalSource, uiLanguage });
+                                    }
                                     setIsStartingCheckout(true);
                                     try {
-                                        await startCheckout(unlockModalSource, "cv-download");
+                                        await startCheckout(unlockModalSource, plan, includeProfilePhoto);
                                     } finally {
                                         setIsStartingCheckout(false);
                                     }
                                 }}
-                                onClose={(reason) => {
+                                onClose={(reason, { plan }) => {
+                                    if (jobPassOffered) {
+                                        track('checkout_plan_closed', { cvId: id, plan, source: unlockModalSource, uiLanguage });
+                                    }
                                     track('checkout_modal_closed', {
                                         cvId: id,
                                         reason,
@@ -3100,6 +3145,8 @@ export default function Editor({
                                 isDownloading={isDownloading}
                                 downloadDisabled={isDownloading || !canDownloadWorkspace}
                                 onDownload={() => void handleDownload("post_completion_tools")}
+                                onDownloadDocx={!isPublicMode && !isMatchPackWorkspace ? () => void handleDownloadDocx("post_completion_tools") : undefined}
+                                isDownloadingDocx={isDownloadingDocx}
                                 onPreviewPdf={isPublicMode ? undefined : () => setIsFinalPdfPreviewOpen(true)}
                                 onFillIn={() => goToStep(stepStates.persoonlijk ? "werkervaring" : "persoonlijk", "finish_fill_in")}
                                 afterDownload={checkPanel(checkTodo ? "steps" : "finish")}

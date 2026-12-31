@@ -1,7 +1,12 @@
 import { NextRequest, NextResponse } from "next/server";
 import { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
-import { checkoutProductForDodoProductId, getDodoSiteHost, verifyDodoWebhookSignature } from "@/lib/dodo";
+import {
+  checkoutProductForDodoProductId,
+  getDodoSiteHost,
+  isProfilePhotoDodoProductId,
+  verifyDodoWebhookSignature,
+} from "@/lib/dodo";
 import { reportOpsIncident } from "@/lib/ops-alerts";
 import { CV_DOWNLOAD_PRODUCT } from "@/lib/polar";
 import { AGENCY_PLAN_CODE } from "@/lib/agency-plan";
@@ -146,10 +151,35 @@ function readDataBoolean(data: DodoPaymentPayload, ...keys: string[]): boolean |
   return undefined;
 }
 
+function readAllProductIds(data: DodoPaymentPayload): string[] {
+  const ids = new Set<string>();
+  const single = readDataString(data, "product_id", "productId");
+  if (single) ids.add(single);
+  for (const item of data.product_cart || []) {
+    if (typeof item.product_id === "string" && item.product_id.trim()) {
+      ids.add(item.product_id.trim());
+    }
+  }
+  return [...ids];
+}
+
 function readProductId(data: DodoPaymentPayload): string | null {
-  return readDataString(data, "product_id", "productId")
-    || data.product_cart?.find((item) => typeof item.product_id === "string" && item.product_id.trim())?.product_id?.trim()
-    || null;
+  return readAllProductIds(data)[0] || null;
+}
+
+function resolveConsumerProductFromCart(data: DodoPaymentPayload): string | null {
+  for (const id of readAllProductIds(data)) {
+    const mapped = checkoutProductForDodoProductId(id);
+    if (mapped) return mapped;
+  }
+  return null;
+}
+
+function cartIncludesProfilePhoto(data: DodoPaymentPayload, metadata: Record<string, unknown>): boolean {
+  if (readAllProductIds(data).some((id) => isProfilePhotoDodoProductId(id))) return true;
+  if (metadataString(metadata, "includes_profile_photo") === "true") return true;
+  const addonsCsv = metadataString(metadata, "addons_csv") || "";
+  return addonsCsv.split(",").map((v) => v.trim()).includes("profile-photo");
 }
 
 function isAgencyDodoEvent(eventType: string | undefined, data: DodoPaymentPayload): boolean {
@@ -319,8 +349,15 @@ export async function POST(request: NextRequest) {
 
   const metadata = data.metadata || {};
   const cvId = metadataString(metadata, "cv_id") || metadataString(metadata, "cvId");
+  const projectId = metadataString(metadata, "project_id") || metadataString(metadata, "projectId");
+  const metadataProduct = metadataString(metadata, "product");
+  const isStandaloneProfilePhoto = !cvId && (metadataProduct === "profile-photo" || Boolean(projectId));
   // The paid Dodo product decides what was bought (pass vs single CV); metadata is the fallback.
-  const product = checkoutProductForDodoProductId(readProductId(data)) || metadataString(metadata, "product") || CV_DOWNLOAD_PRODUCT;
+  const product = isStandaloneProfilePhoto
+    ? "profile-photo"
+    : resolveConsumerProductFromCart(data) || metadataProduct || CV_DOWNLOAD_PRODUCT;
+  const includesProfilePhotoBump = !isStandaloneProfilePhoto && cartIncludesProfilePhoto(data, metadata);
+  const orderAddons = includesProfilePhotoBump ? ["profile-photo"] : [];
   const email = data.customer?.email || metadataString(metadata, "email") || "";
   const eventSiteHost = metadataString(metadata, "site_host")?.toLowerCase() || null;
   const expectedSiteHost = getDodoSiteHost();
@@ -365,6 +402,98 @@ export async function POST(request: NextRequest) {
 
   if (existingOrder) {
     return NextResponse.json({ status: "already_processed" });
+  }
+
+  if (isStandaloneProfilePhoto) {
+    if (!projectId) {
+      await reportOpsIncident({
+        event: "ops_payment_webhook_failed",
+        route: "/api/webhooks/dodo",
+        stage: "missing_profile_photo_project_id_metadata",
+        error: new Error("Missing project_id metadata"),
+        userEmail: email,
+        notifyUser: false,
+        context: { dodoPaymentId: externalPaymentId, metadata },
+      });
+      return NextResponse.json({ error: "Missing project_id metadata" }, { status: 400 });
+    }
+
+    const project = await prisma.profilePhotoProject.findUnique({
+      where: { id: projectId },
+      include: { user: true },
+    });
+
+    if (!project) {
+      await reportOpsIncident({
+        event: "ops_payment_webhook_failed",
+        route: "/api/webhooks/dodo",
+        stage: "profile_photo_project_not_found",
+        error: new Error("Profile photo project not found"),
+        userEmail: email,
+        notifyUser: false,
+        context: { dodoPaymentId: externalPaymentId, projectId, metadata },
+      });
+      return NextResponse.json({ error: "Profile photo project not found" }, { status: 404 });
+    }
+
+    const photoOrder = await prisma.order.create({
+      data: {
+        email: email || project.user.email,
+        product: "profile-photo",
+        amountCents,
+        currency,
+        attribution: (project.attribution || undefined) as unknown as Prisma.InputJsonValue | undefined,
+        sourceCluster: project.user.sourceCluster || null,
+        lemonId: externalPaymentId,
+        paidAt: new Date(),
+      },
+    });
+
+    await prisma.profilePhotoProject.update({
+      where: { id: project.id },
+      data: {
+        status: "paid",
+        orderId: photoOrder.id,
+      },
+    });
+
+    const photoPaidProperties = {
+      projectId: project.id,
+      orderId: photoOrder.id,
+      amountCents,
+      currency,
+      dodoPaymentId: externalPaymentId,
+      product: "profile-photo",
+      paymentMethod: data.payment_method || null,
+      paymentMethodType: data.payment_method_type || null,
+    };
+
+    try {
+      await prisma.analyticsEvent.create({
+        data: {
+          event: "profile_photo_paid",
+          orderId: photoOrder.id,
+          path: "/profielfoto-cv-maken",
+          cluster: project.user.sourceCluster || null,
+          properties: photoPaidProperties as unknown as Prisma.InputJsonValue,
+          attribution: (project.attribution || undefined) as unknown as Prisma.InputJsonValue | undefined,
+        },
+      });
+      await prisma.analyticsEvent.create({
+        data: {
+          event: "checkout_completed",
+          orderId: photoOrder.id,
+          path: "/profielfoto-cv-maken",
+          cluster: project.user.sourceCluster || null,
+          properties: photoPaidProperties as unknown as Prisma.InputJsonValue,
+          attribution: (project.attribution || undefined) as unknown as Prisma.InputJsonValue | undefined,
+        },
+      });
+    } catch (error) {
+      console.error("dodo_profile_photo_paid_event_persist_failed", error);
+    }
+
+    return NextResponse.json({ status: "ok" });
   }
 
   if (!cvId) {
@@ -437,6 +566,7 @@ export async function POST(request: NextRequest) {
         product: product === CV_DOWNLOAD_PRODUCT ? CV_DOWNLOAD_PRODUCT : product,
         amountCents,
         currency,
+        addons: orderAddons,
         attribution: (cvDocument?.attribution || undefined) as unknown as Prisma.InputJsonValue | undefined,
         sourceCluster: cvDocument?.sourceCluster || null,
         lemonId: externalPaymentId,
@@ -458,6 +588,7 @@ export async function POST(request: NextRequest) {
         amountCents,
         currency,
         product,
+        addons: orderAddons,
       },
     });
 
@@ -466,6 +597,7 @@ export async function POST(request: NextRequest) {
         email,
         cvId,
         product,
+        addons: orderAddons,
         lemonId: externalPaymentId,
         paidAt: new Date(),
       },
@@ -478,6 +610,7 @@ export async function POST(request: NextRequest) {
     amountCents,
     currency,
     product,
+    addons: orderAddons,
     dodoPaymentId: externalPaymentId,
     dodoCheckoutSessionId: data.checkout_session_id || null,
     paymentMethod: data.payment_method || null,

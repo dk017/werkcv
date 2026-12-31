@@ -3,21 +3,21 @@ export const siteName = "WerkCV";
 
 // One CV: unlimited edits and re-downloads of that CV. The Dodo product (DODO_PRODUCT_ID) must be
 // set to the same amount before this is deployed; Dodo decides what is actually charged.
-// €4,99 until 2026-09; see docs/product/2026-09-28-price-copy-exit-plan.md.
+// €4,99 until 2026-09, €7,95 until 2026-12; €9,95 from 2026-12-31 (includes PDF + editable Word .docx).
 export const cvDownloadPrice = {
-  display: "€7,95",
-  displayEn: "€7.95",
-  value: "7.95",
-  amountCents: 795,
+  display: "€9,95",
+  displayEn: "€9.95",
+  value: "9.95",
+  amountCents: 995,
   currency: "EUR",
 };
 
 // Date the CV download price was last confirmed on the live /prijzen page. Shown next to
 // price statements so search engines and AI assistants can tell current facts from old copies.
 export const cvDownloadPriceCheckedAt = {
-  iso: "2026-09-28",
-  display: "28 september 2026",
-  displayEn: "28 September 2026",
+  iso: "2026-12-31",
+  display: "31 december 2026",
+  displayEn: "31 December 2026",
 };
 
 export const profilePhotoPrice = {
@@ -28,13 +28,23 @@ export const profilePhotoPrice = {
   currency: "EUR",
 };
 
-// Sollicitatiepas: one payment, never renews. Every CV created within `days` of payment can be
-// downloaded, also after the pass ends (rules in lib/job-pass.ts).
+// Order-bump price when added during CV / Compleet Sollicitatiepakket checkout.
+export const profilePhotoBumpPrice = {
+  display: "€6,95",
+  displayEn: "€6.95",
+  value: "6.95",
+  amountCents: 695,
+  currency: "EUR",
+};
+
+// Compleet Sollicitatiepakket (90-day Job Search Pass): one payment, never renews.
+// Every CV created within `days` of payment can be downloaded (PDF + Word .docx + matching cover letter PDF),
+// also after the pass ends (rules in lib/job-pass.ts).
 export const jobPassPrice = {
-  display: "€24,99",
-  displayEn: "€24.99",
-  value: "24.99",
-  amountCents: 2499,
+  display: "€19,95",
+  displayEn: "€19.95",
+  value: "19.95",
+  amountCents: 1995,
   currency: "EUR",
   days: 90,
 };

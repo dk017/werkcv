@@ -9,6 +9,7 @@ const FINISH_COPY = {
         ready: "Klaar om te versturen",
         canDownload: "Je kunt al downloaden",
         previewPdf: "Bekijk de PDF eerst",
+        downloadDocx: "Word (.docx)",
         busy: "Bezig…",
         notReady: "Nog niet alle basisonderdelen zijn ingevuld. De controle hieronder laat zien wat er nog mist.",
         emptyTitle: "Je CV is nog leeg",
@@ -22,6 +23,7 @@ const FINISH_COPY = {
         ready: "Ready to send",
         canDownload: "You can download already",
         previewPdf: "View the PDF first",
+        downloadDocx: "Word (.docx)",
         busy: "Working…",
         notReady: "Not all core sections are filled in yet. The check below shows what is still missing.",
         emptyTitle: "Your CV is still empty",
@@ -41,8 +43,10 @@ export default function StepsFinishPanel({
     downloadLabel,
     priceLine,
     isDownloading,
+    isDownloadingDocx = false,
     downloadDisabled,
     onDownload,
+    onDownloadDocx,
     onPreviewPdf,
     onFillIn,
     afterDownload,
@@ -55,8 +59,10 @@ export default function StepsFinishPanel({
     downloadLabel: string;
     priceLine: string;
     isDownloading: boolean;
+    isDownloadingDocx?: boolean;
     downloadDisabled: boolean;
     onDownload: () => void;
+    onDownloadDocx?: () => void;
     /** Absent without an account: the exact PDF preview needs one. */
     onPreviewPdf?: () => void;
     onFillIn: () => void;
@@ -81,6 +87,17 @@ export default function StepsFinishPanel({
                             <Icon name="download" strokeWidth={2} />
                             {isDownloading ? c.busy : downloadLabel}
                         </button>
+                        {onDownloadDocx ? (
+                            <button
+                                type="button"
+                                onClick={onDownloadDocx}
+                                disabled={downloadDisabled || isDownloadingDocx}
+                                className="inline-flex min-h-12 items-center justify-center gap-2 rounded-[10px] border border-white/40 px-4 text-[15px] font-bold text-white hover:bg-white/10 disabled:opacity-60"
+                            >
+                                <Icon name="download" strokeWidth={2} />
+                                {isDownloadingDocx ? c.busy : c.downloadDocx}
+                            </button>
+                        ) : null}
                         {onPreviewPdf ? (
                             <button
                                 type="button"

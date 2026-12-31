@@ -32,3 +32,30 @@ export async function downloadPdfResponse(response: Response): Promise<void> {
     setTimeout(() => URL.revokeObjectURL(url), 30_000);
   }
 }
+
+export async function downloadDocxResponse(response: Response): Promise<void> {
+  const contentType = response.headers.get("content-type")?.toLowerCase() ?? "";
+  if (
+    !response.ok ||
+    !contentType.includes("application/vnd.openxmlformats-officedocument.wordprocessingml.document")
+  ) {
+    throw new Error("DOCX_RESPONSE_INVALID");
+  }
+  const blob = await response.blob();
+  if (!blob.size || (await blob.slice(0, 2).text()) !== "PK") {
+    throw new Error("DOCX_RESPONSE_INVALID");
+  }
+  const disposition = response.headers.get("content-disposition");
+  const filename = disposition?.match(/filename="?([^";\n]+)"?/)?.[1] || "cv.docx";
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = filename;
+  document.body.appendChild(link);
+  try {
+    link.click();
+  } finally {
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 30_000);
+  }
+}

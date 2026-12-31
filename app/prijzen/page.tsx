@@ -10,7 +10,7 @@ import {
     formatPricingCheckedAtNl,
     toConsumerCvPricingView,
 } from "@/lib/commercial/consumer-cv-pricing";
-import { cvDownloadPrice, cvDownloadPriceCheckedAt } from "@/lib/site-content";
+import { cvDownloadPrice, cvDownloadPriceCheckedAt, jobPassPrice, profilePhotoBumpPrice } from "@/lib/site-content";
 
 export const revalidate = 86400;
 
@@ -109,12 +109,21 @@ const pricingCardFeatures = [
     "Onbeperkt je CV bewerken",
     "13+ professionele templates",
     "6 kleurthema's per template",
-    "ATS-vriendelijk PDF formaat",
+    "ATS-vriendelijk PDF + bewerkbaar Word (.docx)",
     "Direct downloaden na betaling",
     "Later opnieuw downloaden zonder extra betaling",
     "Template en kleur later nog aanpassen",
     "Geen abonnement of verborgen kosten",
     "CV blijft opgeslagen voor later",
+] as const;
+
+const applicationPackFeatures = [
+    `Onbeperkt CV's maken & downloaden (${jobPassPrice.days} dagen)`,
+    "PDF én bewerkbaar Word (.docx) voor elk CV",
+    "Bijpassende sollicitatiebrief als PDF in dezelfde CV-stijl",
+    "AI-schrijfhulp en vacature-optimalisatie",
+    "Alle gemaakte CV's blijven ook na 90 dagen downloadbaar",
+    "Eenmalige betaling — stopt automatisch, verlengt nooit",
 ] as const;
 
 // Keep this date in sync with the currently advertised price period.
@@ -237,51 +246,103 @@ export default function PrijzenPage() {
             </section>
 
             <section id="prijs" className="wk-section scroll-mt-24 pt-0">
-                <div className="wk-container max-w-2xl">
-                    <div className="wk-card relative p-8">
-                        <div className="absolute -top-3 left-1/2 -translate-x-1/2">
-                            <span className="wk-badge wk-badge-warning">MEEST GEKOZEN</span>
+                <div className="wk-container max-w-5xl">
+                    <div className="grid gap-6 md:grid-cols-2">
+                        <div className="wk-card relative flex flex-col p-8">
+                            <div className="pt-2 text-center">
+                                <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[var(--wk-ink-muted)]">
+                                    Voor 1 sollicitatie
+                                </p>
+                                <div className="mt-2 text-5xl font-semibold text-[var(--wk-ink)]">
+                                    {cvDownloadPrice.display}
+                                </div>
+                                <p className="mt-2 text-xs font-semibold uppercase tracking-[0.16em] text-[var(--wk-ink-muted)]">
+                                    Eenmalig · Inclusief btw
+                                </p>
+                                <p className="mt-1 text-xs text-[var(--wk-ink-muted)]">
+                                    Actuele prijs per <time dateTime={cvDownloadPriceCheckedAt.iso}>{cvDownloadPriceCheckedAt.display}</time>
+                                </p>
+                                <p className="mt-2 text-lg font-semibold text-[var(--wk-ink)]">Enkel CV (PDF + Word)</p>
+                                <p className="mx-auto mt-2 mb-6 max-w-md text-sm leading-6 text-[var(--wk-ink-muted)]">
+                                    Gratis bouwen en previewen, pas betalen wanneer je jouw definitieve CV wilt downloaden.
+                                </p>
+
+                                <ul className="mb-8 space-y-3 text-left">
+                                    {pricingCardFeatures.map((feature) => (
+                                        <li key={feature} className="flex items-start gap-3">
+                                            <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[var(--wk-success-soft)] text-[var(--wk-success)]">
+                                                <svg className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth={3} viewBox="0 0 24 24">
+                                                    <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
+                                                </svg>
+                                            </span>
+                                            <span className="text-sm font-medium leading-6 text-[var(--wk-ink)]">{feature}</span>
+                                        </li>
+                                    ))}
+                                </ul>
+                            </div>
+
+                            <div className="mt-auto">
+                                <TrackedLandingLink
+                                    href="/editor?template=professional&startSource=nl_pricing_card"
+                                    trackingLocation="prijzen:pricing_card_primary"
+                                    trackingLabel="Maak gratis je CV"
+                                    className="wk-button wk-button-secondary w-full text-lg"
+                                >
+                                    Start gratis
+                                </TrackedLandingLink>
+                                <p className="mt-3 text-center text-xs leading-5 text-[var(--wk-ink-muted)]">
+                                    Afrekenen gebeurt pas wanneer je jouw CV wilt downloaden.
+                                </p>
+                            </div>
                         </div>
 
-                        <div className="pt-2 text-center">
-                            <div className="text-5xl font-semibold text-[var(--wk-ink)]">
-                                {cvDownloadPrice.display}
+                        <div className="wk-card relative flex flex-col border-2 border-[var(--wk-primary)] p-8">
+                            <div className="absolute -top-3 left-1/2 -translate-x-1/2">
+                                <span className="wk-badge wk-badge-warning">BESTE KEUZE · {jobPassPrice.days} DAGEN</span>
                             </div>
-                            <p className="mt-2 text-xs font-semibold uppercase tracking-[0.16em] text-[var(--wk-ink-muted)]">
-                                Inclusief btw
-                            </p>
-                            <p className="mt-1 text-xs text-[var(--wk-ink-muted)]">
-                                Actuele prijs per <time dateTime={cvDownloadPriceCheckedAt.iso}>{cvDownloadPriceCheckedAt.display}</time>
-                            </p>
-                            <p className="mt-2 text-lg font-semibold text-[var(--wk-ink)]">Alleen je CV als PDF</p>
-                            <p className="mx-auto mt-2 mb-6 max-w-md text-sm leading-6 text-[var(--wk-ink-muted)]">
-                                Dit is de standaardroute: gratis bouwen, pas betalen wanneer je jouw definitieve CV wilt downloaden.
-                            </p>
 
-                            <ul className="mb-8 space-y-3 text-left">
-                                {pricingCardFeatures.map((feature) => (
-                                    <li key={feature} className="flex items-start gap-3">
-                                        <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[var(--wk-success-soft)] text-[var(--wk-success)]">
-                                            <svg className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth={3} viewBox="0 0 24 24">
-                                                <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
-                                            </svg>
-                                        </span>
-                                        <span className="text-sm font-medium leading-6 text-[var(--wk-ink)]">{feature}</span>
-                                    </li>
-                                ))}
-                            </ul>
+                            <div className="pt-2 text-center">
+                                <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[var(--wk-primary)]">
+                                    Voor meerdere vacatures
+                                </p>
+                                <div className="mt-2 text-5xl font-semibold text-[var(--wk-ink)]">
+                                    {jobPassPrice.display}
+                                </div>
+                                <p className="mt-2 text-xs font-semibold uppercase tracking-[0.16em] text-[var(--wk-ink-muted)]">
+                                    Eenmalig · Geen abonnement · Inclusief btw
+                                </p>
+                                <p className="mt-2 text-lg font-semibold text-[var(--wk-ink)]">Compleet Sollicitatiepakket</p>
+                                <p className="mx-auto mt-2 mb-6 max-w-md text-sm leading-6 text-[var(--wk-ink-muted)]">
+                                    Voordeliger vanaf 3 CV&apos;s — inclusief bijpassende sollicitatiebrief PDF en Word-export.
+                                </p>
 
-                            <TrackedLandingLink
-                                href="/editor?template=professional&startSource=nl_pricing_card"
-                                trackingLocation="prijzen:pricing_card_primary"
-                                trackingLabel="Maak gratis je CV"
-                                className="wk-button wk-button-primary w-full text-lg"
-                            >
-                                Start gratis
-                            </TrackedLandingLink>
-                            <p className="mt-3 text-xs leading-5 text-[var(--wk-ink-muted)]">
-                                Afrekenen gebeurt pas wanneer je jouw PDF wilt downloaden.
-                            </p>
+                                <ul className="mb-8 space-y-3 text-left">
+                                    {applicationPackFeatures.map((feature) => (
+                                        <li key={feature} className="flex items-start gap-3">
+                                            <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[var(--wk-success-soft)] text-[var(--wk-success)]">
+                                                <svg className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth={3} viewBox="0 0 24 24">
+                                                    <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
+                                                </svg>
+                                            </span>
+                                            <span className="text-sm font-medium leading-6 text-[var(--wk-ink)]">{feature}</span>
+                                        </li>
+                                    ))}
+                                </ul>
+                            </div>
+
+                            <div className="mt-auto">
+                                <TrackedLandingLink
+                                    href="/editor?template=professional&startSource=job_pass_pricing_card"
+                                    trackingLocation="prijzen:pricing_card_pack"
+                                    trackingLabel="Start gratis met Sollicitatiepakket"
+                                    className="wk-button wk-button-primary w-full text-lg"
+                                >
+                                    Start gratis &amp; kies bij download
+                                </TrackedLandingLink>
+                                <p className="mt-3 text-center text-xs leading-5 text-[var(--wk-ink-muted)]">
+                                    Optioneel bij afrekenen: AI Profielfoto voor +{profilePhotoBumpPrice.display}.
+                                </p>
+                            </div>
                         </div>
                     </div>
                 </div>

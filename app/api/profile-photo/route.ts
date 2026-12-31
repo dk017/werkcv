@@ -111,9 +111,12 @@ export async function GET(request: NextRequest) {
   if (project?.orderId) {
     const order = await prisma.order.findUnique({
       where: { id: project.orderId },
-      select: { product: true },
+      select: { product: true, addons: true },
     });
-    bundleIncluded = bundleIncluded || order?.product === CV_PROFILE_PHOTO_BUNDLE_PRODUCT;
+    bundleIncluded =
+      bundleIncluded ||
+      order?.product === CV_PROFILE_PHOTO_BUNDLE_PRODUCT ||
+      Boolean(order?.addons?.includes("profile-photo"));
   }
 
   if (!project) {

@@ -3,7 +3,8 @@
 import { prisma } from '@/lib/prisma'
 import { cvSchema, CVData, defaultCV } from '@/lib/cv'
 import { buildCheckoutURL, CheckoutAddon, CheckoutProduct, JOB_PASS_CHECKOUT_PRODUCT, parseCheckoutAddons, parseCheckoutProduct } from '@/lib/polar'
-import { buildDodoCheckoutURL, isDodoEnabledForCheckout, isJobPassOffered } from '@/lib/dodo'
+import { buildDodoCheckoutURL, isDodoEnabledForCheckout, isJobPassOffered, isProfilePhotoBumpOffered } from '@/lib/dodo'
+import { hasAvailableProfilePhotoBundle } from '@/lib/profile-photo-entitlements'
 import { isCoveredByJobPass, jobPassStatusFrom, shouldOfferJobPass } from '@/lib/job-pass'
 import { getJobPassPaidAts } from '@/lib/job-pass-server'
 import { getCurrentUser } from '@/lib/auth'
@@ -128,13 +129,25 @@ export async function getCVWithSettings(id: string, expectedWorkspace?: 'persona
         }
     }
     const downloadIncluded = await hasCvDownloadAccess(user.id, id, cv.workspace.kind);
-    // The "Sollicitatiepas" choice before checkout: only when it is for sale, this CV still needs
-    // paying, and the person already has several CVs or came through a pass link (shouldOfferJobPass).
+    // Show the 2-tier checkout option (Single CV vs 90-day Complete Application Pack) to every
+    // unpaid personal CV buyer when the pass product is configured.
+    const [personalCvCount, hasPaidProfilePhoto, hasUnusedPhotoBundle] = !downloadIncluded && cv.workspace.kind === 'personal'
+        ? await Promise.all([
+            prisma.cVDocument.count({ where: { userId: user.id, agencySubscriptionId: null } }),
+            prisma.profilePhotoProject.findFirst({ where: { userId: user.id, status: 'paid' }, select: { id: true } }),
+            hasAvailableProfilePhotoBundle(user.email),
+        ])
+        : [0, null, false];
     const jobPassOffered = !downloadIncluded && cv.workspace.kind === 'personal' && isJobPassOffered()
         && shouldOfferJobPass({
-            personalCvCount: await prisma.cVDocument.count({ where: { userId: user.id, agencySubscriptionId: null } }),
+            personalCvCount,
             startSource: cv.startSource,
         });
+    const profilePhotoBumpOffered = !downloadIncluded
+        && cv.workspace.kind === 'personal'
+        && isProfilePhotoBumpOffered()
+        && !hasPaidProfilePhoto
+        && !hasUnusedPhotoBundle;
     return {
         data: cv.data as unknown as CVData,
         contentVersion: cvContentVersion(cv.data),
@@ -145,6 +158,7 @@ export async function getCVWithSettings(id: string, expectedWorkspace?: 'persona
         // Already paid (or free): the editor then shows the download button without a price.
         downloadIncluded,
         jobPassOffered,
+        profilePhotoBumpOffered,
         workspaceContext: {
             kind: isMatchPack ? 'matchpack' as const : 'personal' as const,
             label: isMatchPack ? 'MatchPack' : 'Persoonlijke CV',
@@ -569,12 +583,14 @@ export async function getCheckoutURL(
             const requestHeaders = await headers();
             const headerCountry = getHeaderCountryCode({ headers: requestHeaders });
             const visitorCountryCode = headerCountry ?? (await geolocateIp(getClientIp({ headers: requestHeaders })))?.countryCode;
+            const includeProfilePhotoBump = safeAddons.includes('profile-photo');
             const checkout = await buildDodoCheckoutURL(
                 cvId,
                 email || user.email,
                 resumeLanguage,
                 visitorCountryCode,
-                safeProduct
+                safeProduct,
+                includeProfilePhotoBump
             );
             url = checkout.checkoutUrl;
 

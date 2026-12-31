@@ -31,6 +31,9 @@ const loginCopy = {
     resentNotice: "Nieuwe code verstuurd.",
     verify: "Open mijn cv-editor",
     otherEmail: "Ander e-mailadres gebruiken",
+    continueWithGoogle: "Doorgaan met Google",
+    orWithEmail: "of met e-mailcode",
+    googleFailed: "Inloggen met Google is niet gelukt. Probeer opnieuw of gebruik een e-mailcode.",
     requestError: "Kon geen login code versturen.",
     verifyError: "Code is ongeldig of verlopen.",
     rateLimited: "Te veel pogingen. Wacht een paar minuten en probeer het opnieuw.",
@@ -82,6 +85,9 @@ const loginCopy = {
     resentNotice: "New code sent.",
     verify: "Open my CV editor",
     otherEmail: "Use a different email address",
+    continueWithGoogle: "Continue with Google",
+    orWithEmail: "or with email code",
+    googleFailed: "Google sign-in did not complete. Please try again or use an email code.",
     requestError: "Could not send the login code.",
     verifyError: "The code is invalid or expired.",
     rateLimited: "Too many attempts. Wait a few minutes and try again.",
@@ -187,9 +193,16 @@ function getContextCopy(context: LoginContextKind, copy: (typeof loginCopy)["nl"
 type LoginFormProps = {
   initialNext: string;
   initialLocale?: keyof typeof loginCopy;
+  googleEnabled?: boolean;
+  initialError?: "google_failed";
 };
 
-export default function LoginForm({ initialNext, initialLocale }: LoginFormProps) {
+export default function LoginForm({
+  initialNext,
+  initialLocale,
+  googleEnabled = false,
+  initialError,
+}: LoginFormProps) {
   const router = useRouter();
   const [next] = useState(initialNext);
   const [email, setEmail] = useState("");
@@ -199,7 +212,11 @@ export default function LoginForm({ initialNext, initialLocale }: LoginFormProps
   const [resending, setResending] = useState(false);
   const [resendCooldown, setResendCooldown] = useState(0);
   const [resentNotice, setResentNotice] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(() => {
+    if (initialError !== "google_failed") return null;
+    const resolvedLocale = initialLocale || (normalizeAnalyticsPath(initialNext).startsWith("/en") ? "en" : "nl");
+    return loginCopy[resolvedLocale].googleFailed;
+  });
   const [devCode, setDevCode] = useState<string | null>(null);
   const loginViewTrackedRef = useRef(false);
   const codeInputRef = useRef<HTMLInputElement>(null);
@@ -371,32 +388,56 @@ export default function LoginForm({ initialNext, initialLocale }: LoginFormProps
         </div>
 
         {step === "email" ? (
-          <form onSubmit={requestCode} className="space-y-4">
-            <div>
-              <label htmlFor="login-email" className="block text-[11px] font-semibold uppercase tracking-wide text-slate-500 mb-1.5">
-                {copy.emailLabel}
-              </label>
-              <input
-                id="login-email"
-                type="email"
-                autoComplete="email"
-                maxLength={254}
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                required
-                className="w-full rounded-md border border-slate-300 px-3 py-2.5 text-sm outline-none focus:border-emerald-400 focus:ring-2 focus:ring-emerald-100"
-                placeholder={copy.emailPlaceholder}
-              />
-            </div>
-            <button
-              type="submit"
-              disabled={loading}
-              className="w-full bg-emerald-600 text-white py-2.5 rounded-md font-semibold border border-emerald-700 hover:bg-emerald-700 transition-colors disabled:opacity-60"
-            >
-              {loading ? copy.sending : contextCopy.sendCode}
-            </button>
-            <p className="text-xs text-slate-500">{copy.emailNotice}</p>
-          </form>
+          <div className="space-y-4">
+            {googleEnabled ? (
+              <>
+                <a
+                  href={`/api/auth/google/start?next=${encodeURIComponent(next)}&locale=${locale}`}
+                  onClick={() => track("cta_clicked", { location: "login_form", label: "google_oauth_start" })}
+                  className="flex w-full items-center justify-center gap-2.5 rounded-md border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-800 shadow-xs transition-colors hover:bg-slate-50"
+                >
+                  <svg className="h-4 w-4 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
+                    <path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.2-2.27H12v4.3h6.45a5.52 5.52 0 0 1-2.4 3.62v3h3.88c2.27-2.09 3.56-5.17 3.56-8.65Z" />
+                    <path fill="#34A853" d="M12 24c3.24 0 5.96-1.07 7.95-2.91l-3.88-3c-1.07.72-2.45 1.15-4.07 1.15-3.13 0-5.78-2.11-6.73-4.96H1.26v3.1A12 12 0 0 0 12 24Z" />
+                    <path fill="#FBBC05" d="M5.27 14.28A7.21 7.21 0 0 1 4.9 12c0-.79.14-1.56.37-2.28v-3.1H1.26A12 12 0 0 0 0 12c0 1.94.46 3.77 1.26 5.38l4.01-3.1Z" />
+                    <path fill="#EA4335" d="M12 4.76c1.76 0 3.34.61 4.58 1.8l3.44-3.44C17.95 1.19 15.23 0 12 0A12 12 0 0 0 1.26 6.62l4.01 3.1c.95-2.85 3.6-4.96 6.73-4.96Z" />
+                  </svg>
+                  <span>{copy.continueWithGoogle}</span>
+                </a>
+                <div className="relative flex items-center py-1">
+                  <div className="flex-grow border-t border-slate-200" />
+                  <span className="mx-3 shrink-0 text-xs font-medium text-slate-400">{copy.orWithEmail}</span>
+                  <div className="flex-grow border-t border-slate-200" />
+                </div>
+              </>
+            ) : null}
+            <form onSubmit={requestCode} className="space-y-4">
+              <div>
+                <label htmlFor="login-email" className="block text-[11px] font-semibold uppercase tracking-wide text-slate-500 mb-1.5">
+                  {copy.emailLabel}
+                </label>
+                <input
+                  id="login-email"
+                  type="email"
+                  autoComplete="email"
+                  maxLength={254}
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  required
+                  className="w-full rounded-md border border-slate-300 px-3 py-2.5 text-sm outline-none focus:border-emerald-400 focus:ring-2 focus:ring-emerald-100"
+                  placeholder={copy.emailPlaceholder}
+                />
+              </div>
+              <button
+                type="submit"
+                disabled={loading}
+                className="w-full bg-emerald-600 text-white py-2.5 rounded-md font-semibold border border-emerald-700 hover:bg-emerald-700 transition-colors disabled:opacity-60"
+              >
+                {loading ? copy.sending : contextCopy.sendCode}
+              </button>
+              <p className="text-xs text-slate-500">{copy.emailNotice}</p>
+            </form>
+          </div>
         ) : (
           <form onSubmit={verifyCode} className="space-y-4">
             <div data-clarity-mask="true" className="text-sm text-slate-600">

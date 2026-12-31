@@ -2,15 +2,16 @@ import { redirect } from "next/navigation";
 import LoginForm from "./LoginForm";
 import { sanitizeInternalReturnPath } from "@/lib/auth/safe-return-path";
 import { getCurrentUser } from "@/lib/auth";
+import { isGoogleOAuthConfigured } from "@/lib/google-oauth";
 import { isAppV2Active } from "@/lib/app-v2";
 import { appEntryLocale, appPostLoginPath } from "@/lib/app-v2-entry";
 
 export default async function LoginPage({
   searchParams,
 }: {
-  searchParams: Promise<{ next?: string; locale?: string }>;
+  searchParams: Promise<{ next?: string; locale?: string; error?: string }>;
 }) {
-  const { next, locale } = await searchParams;
+  const { next, locale, error } = await searchParams;
   const initialNext = sanitizeInternalReturnPath(
     next,
     "/editor?template=professional",
@@ -22,5 +23,12 @@ export default async function LoginPage({
     redirect(appPostLoginPath(initialNext, appEntryLocale({ next: initialNext, locale })));
   }
 
-  return <LoginForm initialNext={initialNext} initialLocale={initialLocale} />;
+  return (
+    <LoginForm
+      initialNext={initialNext}
+      initialLocale={initialLocale}
+      googleEnabled={isGoogleOAuthConfigured()}
+      initialError={error === "google_failed" ? "google_failed" : undefined}
+    />
+  );
 }

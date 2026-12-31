@@ -3,10 +3,12 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { clearPendingCheckout } from "@/lib/checkout-exit";
+import { appPaths } from "@/lib/app-v2-paths";
+import { JOB_PASS_PRODUCT, jobPassExpiry } from "@/lib/job-pass";
 import PurchaseTracker from "./PurchaseTracker";
 import PdfDownloadButton from "./PdfDownloadButton";
+import DocxDownloadButton from "./DocxDownloadButton";
 import ProfilePhotoOffer from "./ProfilePhotoOffer";
-import { JOB_PASS_PRODUCT, jobPassExpiry } from "@/lib/job-pass";
 
 // The pass was paid moments ago, so its window ends 90 days from now.
 function jobPassEndDate(locale: string): string {
@@ -48,6 +50,9 @@ export default function PurchaseSuccessActions({
   const [order, setOrder] = useState<PaidOrder | null>(initialOrder);
   const [timedOut, setTimedOut] = useState(false);
   const tr = (dutch: string, english: string) => language === "en" ? english : dutch;
+  const coverLetterHref = inApp
+    ? appPaths(language).coverLetter(cvId)
+    : appPaths(language).classicCoverLetter(cvId);
 
   // Paid: stop the editor from asking "what held you back?" if the buyer navigates back to it.
   useEffect(() => {
@@ -167,19 +172,19 @@ export default function PurchaseSuccessActions({
       {order?.product === JOB_PASS_PRODUCT ? (
         <p className="mb-4 rounded-xl bg-emerald-50 px-4 py-3 text-sm font-semibold text-emerald-900">
           {tr(
-            `Je Sollicitatiepas is actief tot ${jobPassEndDate("nl-NL")}. Elke cv die je tot dan maakt, kun je downloaden.`,
-            `Your Job Search Pass is active until ${jobPassEndDate("en-GB")}. You can download every CV you make until then.`,
+            `Je Compleet Sollicitatiepakket is actief tot ${jobPassEndDate("nl-NL")}. Elke cv en sollicitatiebrief die je tot dan maakt, kun je direct downloaden.`,
+            `Your Complete Application Pack is active until ${jobPassEndDate("en-GB")}. You can download every CV and cover letter you create until then.`,
           )}
         </p>
       ) : null}
       <p className="mb-8 text-gray-600" aria-live="polite">
         {tr(
           hasProfilePhotoBundle
-            ? "Je sollicitatiepakket is betaald. Download je CV en maak je AI-profielfoto wanneer het jou uitkomt."
-            : "Bedankt voor je aankoop. Je kunt nu je CV downloaden als PDF.",
+            ? "Je pakket is betaald. Download je CV (PDF & Word) en maak je AI-profielfoto wanneer het jou uitkomt."
+            : "Bedankt voor je aankoop. Je kunt nu je CV downloaden als PDF én bewerkbaar Word-bestand (.docx).",
           hasProfilePhotoBundle
-            ? "Your application package is paid. Download your CV and create your AI profile photo whenever you are ready."
-            : "Thanks for your purchase. You can now download your CV as a PDF.",
+            ? "Your package is paid. Download your CV (PDF & Word) and create your AI profile photo whenever you are ready."
+            : "Thanks for your purchase. You can now download your CV as a PDF and editable Word file (.docx).",
         )}
       </p>
       {hasProfilePhotoBundle ? (
@@ -187,7 +192,10 @@ export default function PurchaseSuccessActions({
           <div className="rounded-2xl border-2 border-black bg-[#FFFEF9] p-4">
             <p className="text-xs font-black uppercase tracking-wide text-gray-500">{tr("Stap 1", "Step 1")}</p>
             <h2 className="mt-1 text-lg font-black text-gray-900">{tr("Download je CV", "Download your CV")}</h2>
-            <PdfDownloadButton autoDownload cvId={cvId} language={language} className="mt-4 block w-full rounded-full bg-gray-900 px-6 py-3 text-center text-sm font-bold text-white shadow-md transition hover:bg-black" />
+            <div className="mt-4 space-y-2.5">
+              <PdfDownloadButton autoDownload cvId={cvId} language={language} className="block w-full rounded-full bg-gray-900 px-6 py-3 text-center text-sm font-bold text-white shadow-md transition hover:bg-black" />
+              <DocxDownloadButton cvId={cvId} language={language} className="block w-full rounded-full border border-gray-300 bg-white px-6 py-2.5 text-center text-sm font-bold text-gray-900 transition hover:bg-gray-50" />
+            </div>
           </div>
           <div className="rounded-2xl border-2 border-black bg-[#E9FFFC] p-4">
             <p className="text-xs font-black uppercase tracking-wide text-gray-500">{tr("Stap 2", "Step 2")}</p>
@@ -196,13 +204,20 @@ export default function PurchaseSuccessActions({
               {tr("Maak mijn AI-profielfoto", "Create my AI profile photo")}
             </Link>
           </div>
+          <Link href={coverLetterHref} className="block w-full rounded-full border border-emerald-700 bg-emerald-50 px-6 py-3 text-center text-sm font-bold text-emerald-900 transition hover:bg-emerald-100">
+            {tr("Schrijf bijpassende sollicitatiebrief (PDF)", "Write matching cover letter (PDF)")}
+          </Link>
           <Link href={editorPath} className="block w-full rounded-full bg-gray-100 px-6 py-3 text-center text-sm font-bold text-gray-700 transition hover:bg-gray-200">
             {tr("Terug naar editor", "Back to editor")}
           </Link>
         </div>
       ) : (
-        <div className="space-y-4">
-          <PdfDownloadButton autoDownload cvId={cvId} language={language} className="block w-full rounded-full bg-gray-900 px-6 py-3 text-sm font-bold text-white shadow-md transition hover:bg-black" />
+        <div className="space-y-3">
+          <PdfDownloadButton autoDownload cvId={cvId} language={language} className="block w-full rounded-full bg-gray-900 px-6 py-3 text-center text-sm font-bold text-white shadow-md transition hover:bg-black" />
+          <DocxDownloadButton cvId={cvId} language={language} className="block w-full rounded-full border border-gray-300 bg-white px-6 py-2.5 text-center text-sm font-bold text-gray-900 transition hover:bg-gray-50" />
+          <Link href={coverLetterHref} className="block w-full rounded-full border border-emerald-700 bg-emerald-50 px-6 py-2.5 text-center text-sm font-bold text-emerald-900 transition hover:bg-emerald-100">
+            {tr("Schrijf bijpassende sollicitatiebrief (PDF)", "Write matching cover letter (PDF)")}
+          </Link>
           {profilePhotoOffer ? <ProfilePhotoOffer cvId={cvId} language={language} cvPhoto={profilePhotoOffer.cvPhoto} inApp={inApp} /> : null}
           <Link href={editorPath} className="block w-full rounded-full bg-gray-100 px-6 py-3 text-center text-sm font-bold text-gray-700 transition hover:bg-gray-200">
             {tr("Terug naar editor", "Back to editor")}

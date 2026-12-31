@@ -3,7 +3,7 @@ import Footer from "@/components/Footer";
 import TrackedLandingLink from "@/components/analytics/TrackedLandingLink";
 import MobileStickyCta from "@/components/landing/MobileStickyCta";
 import { FAQJsonLd, JsonLd } from "@/components/seo/JsonLd";
-import { cvDownloadPrice } from "@/lib/site-content";
+import { cvDownloadPrice, jobPassPrice, profilePhotoBumpPrice } from "@/lib/site-content";
 import { buildEnglishMetadata } from "../metadata";
 
 const pagePath = "/en/pricing" as const;
@@ -35,11 +35,19 @@ const includedFeatures = [
   "Build, edit and preview your complete CV for free",
   "13+ professional, ATS-friendly templates",
   "Multiple colour themes for every template",
-  "A polished PDF ready for Dutch-market applications",
+  "Clean PDF + editable Word (.docx) ready for Dutch recruiters",
   "Immediate download after successful payment",
   "Edit and re-download the same paid CV later",
   "Keep the CV stored securely in your account",
   "No trial period, monthly charge or cancellation task",
+] as const;
+
+const packFeatures = [
+  `Unlimited tailored CVs for ${jobPassPrice.days} days (PDF + Word .docx)`,
+  "Matching Cover Letter PDF styled to match your CV",
+  "AI writing help & vacancy keyword optimization",
+  "Every CV created within 90 days stays downloadable afterwards",
+  "One-time payment — stops automatically, never renews",
 ] as const;
 
 const paymentSteps = [
@@ -190,39 +198,80 @@ export default function EnglishPricingPage() {
       </section>
 
       <section className="wk-section pt-0">
-        <div className="wk-container max-w-3xl">
-          <div className="wk-card p-7 md:p-9">
-            <div className="text-center">
-              <p className="wk-eyebrow">
-                <span>One-time CV download</span>
-              </p>
-              <p className="mt-3 text-6xl font-semibold text-[var(--wk-ink)]">{cvDownloadPrice.displayEn}</p>
-              <p className="mt-1 text-sm font-semibold text-[var(--wk-ink-muted)]">Including VAT</p>
-              <p className="mt-3 text-lg font-semibold text-[var(--wk-ink)]">One finished CV document as PDF</p>
+        <div className="wk-container max-w-5xl">
+          <div className="grid gap-6 md:grid-cols-2">
+            <div className="wk-card flex flex-col p-7 md:p-9">
+              <div className="text-center">
+                <p className="wk-eyebrow">
+                  <span>One-time CV download</span>
+                </p>
+                <p className="mt-3 text-5xl font-semibold text-[var(--wk-ink)]">{cvDownloadPrice.displayEn}</p>
+                <p className="mt-1 text-sm font-semibold text-[var(--wk-ink-muted)]">One-time · Including VAT</p>
+                <p className="mt-3 text-lg font-semibold text-[var(--wk-ink)]">Single CV (PDF + Word .docx)</p>
+              </div>
+
+              <ul className="mt-7 space-y-3">
+                {includedFeatures.map((feature) => (
+                  <li
+                    key={feature}
+                    className="flex items-start gap-3 rounded-[var(--wk-radius-sm)] border border-[var(--wk-border)] bg-[var(--wk-surface-subtle)] p-3"
+                  >
+                    <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[var(--wk-success-soft)] text-sm font-semibold text-[var(--wk-success)]">
+                      ✓
+                    </span>
+                    <span className="text-sm font-medium leading-6 text-[var(--wk-ink)]">{feature}</span>
+                  </li>
+                ))}
+              </ul>
+
+              <TrackedLandingLink
+                href="/en/editor?template=professional&startSource=en_pricing_card"
+                trackingLocation="en_pricing_card"
+                trackingLabel="start_free"
+                className="wk-button wk-button-secondary mt-8 w-full px-6 py-4 text-lg"
+              >
+                Start free — pay only at download
+              </TrackedLandingLink>
             </div>
 
-            <ul className="mt-8 grid gap-3 md:grid-cols-2">
-              {includedFeatures.map((feature) => (
-                <li
-                  key={feature}
-                  className="flex items-start gap-3 rounded-[var(--wk-radius-sm)] border border-[var(--wk-border)] bg-[var(--wk-surface-subtle)] p-3"
-                >
-                  <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[var(--wk-success-soft)] text-sm font-semibold text-[var(--wk-success)]">
-                    ✓
-                  </span>
-                  <span className="text-sm font-medium leading-6 text-[var(--wk-ink)]">{feature}</span>
-                </li>
-              ))}
-            </ul>
+            <div className="wk-card relative flex flex-col border-2 border-[var(--wk-primary)] p-7 md:p-9">
+              <div className="text-center">
+                <p className="wk-eyebrow">
+                  <span>Best value · {jobPassPrice.days} days</span>
+                </p>
+                <p className="mt-3 text-5xl font-semibold text-[var(--wk-ink)]">{jobPassPrice.displayEn}</p>
+                <p className="mt-1 text-sm font-semibold text-[var(--wk-ink-muted)]">One-time · No subscription · Including VAT</p>
+                <p className="mt-3 text-lg font-semibold text-[var(--wk-ink)]">Complete Application Pack</p>
+              </div>
 
-            <TrackedLandingLink
-              href="/en/editor?template=professional&startSource=en_pricing_card"
-              trackingLocation="en_pricing_card"
-              trackingLabel="start_free"
-              className="wk-button wk-button-primary mt-8 w-full px-6 py-4 text-lg"
-            >
-              Start free — pay only for the PDF
-            </TrackedLandingLink>
+              <ul className="mt-7 space-y-3">
+                {packFeatures.map((feature) => (
+                  <li
+                    key={feature}
+                    className="flex items-start gap-3 rounded-[var(--wk-radius-sm)] border border-[var(--wk-border)] bg-[var(--wk-surface-subtle)] p-3"
+                  >
+                    <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[var(--wk-success-soft)] text-sm font-semibold text-[var(--wk-success)]">
+                      ✓
+                    </span>
+                    <span className="text-sm font-medium leading-6 text-[var(--wk-ink)]">{feature}</span>
+                  </li>
+                ))}
+              </ul>
+
+              <div className="mt-auto pt-8">
+                <TrackedLandingLink
+                  href="/en/editor?template=professional&startSource=job_pass_en_pricing_card"
+                  trackingLocation="en_pricing_card_pack"
+                  trackingLabel="start_free_pack"
+                  className="wk-button wk-button-primary w-full px-6 py-4 text-lg"
+                >
+                  Start free &amp; choose at checkout
+                </TrackedLandingLink>
+                <p className="mt-3 text-center text-xs text-[var(--wk-ink-muted)]">
+                  Optional at checkout: add an AI Studio Headshot for +{profilePhotoBumpPrice.displayEn}.
+                </p>
+              </div>
+            </div>
           </div>
         </div>
       </section>

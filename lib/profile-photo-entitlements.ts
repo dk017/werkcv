@@ -9,8 +9,11 @@ async function findAvailableBundleOrder(email: string) {
   const orders = await prisma.order.findMany({
     where: {
       email,
-      product: CV_PROFILE_PHOTO_BUNDLE_PRODUCT,
       paidAt: { not: null },
+      OR: [
+        { product: CV_PROFILE_PHOTO_BUNDLE_PRODUCT },
+        { addons: { has: "profile-photo" } },
+      ],
     },
     orderBy: { paidAt: "desc" },
     take: 10,

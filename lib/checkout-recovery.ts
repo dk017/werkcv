@@ -1,4 +1,3 @@
-import { createHash } from "node:crypto";
 import { cvDownloadPrice } from "@/lib/site-content";
 import { isConsumerExcludedEmail, normalizeConsumerEmail } from "@/lib/consumer-analytics-exclusions";
 
@@ -61,11 +60,11 @@ export function evaluateCheckoutRecoveryEligibility(
   return { eligible: true };
 }
 
-export function assignCheckoutRecovery(cvId: string): CheckoutRecoveryAssignment {
-  const digest = createHash("sha256")
-    .update(`${ENGLISH_CHECKOUT_RECOVERY_VERSION}:${cvId}`)
-    .digest();
-  return digest.readUInt32BE(0) % 4 === 0 ? "holdout" : "treatment";
+export function assignCheckoutRecovery(_cvId: string): CheckoutRecoveryAssignment {
+  // Holdout removed: at current monthly checkout volume, discarding 25% of eligible abandoners
+  // sacrifices recoverable sales without reaching statistical power.
+  void _cvId;
+  return "treatment";
 }
 
 export function buildEnglishCheckoutRecoveryUrl(cvId: string, configuredOrigin: string): string {

@@ -158,6 +158,7 @@ export default async function EditorPage({
       workspaceContext={cv.workspaceContext}
       downloadIncluded={cv.downloadIncluded}
       jobPassOffered={cv.jobPassOffered}
+      profilePhotoBumpOffered={cv.profilePhotoBumpOffered}
       workspaceEntitlements={workspaceEntitlements}
       workspaceSwitcherEnabled={isWorkspaceSwitcherEnabled(workspaceEntitlements)}
     />
