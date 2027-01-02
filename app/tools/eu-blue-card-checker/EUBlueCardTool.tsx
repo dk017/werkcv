@@ -6,8 +6,8 @@ import { formatEuro, parseDecimal } from "@/lib/tools/calculator-utils";
 type RouteType = "standard" | "reduced";
 
 const thresholdMap: Record<RouteType, number> = {
-    standard: 5942,
-    reduced: 4754,
+    standard: 6168,
+    reduced: 4935,
 };
 
 const routeLabelMap: Record<RouteType, string> = {
@@ -160,7 +160,7 @@ export default function EUBlueCardTool() {
                 <div className="space-y-5">
                     <div className={`border-2 rounded-xl p-5 ${eligible ? "bg-emerald-50 border-emerald-300" : "bg-amber-50 border-amber-300"}`}>
                         <p className={`text-xs font-black uppercase tracking-wide mb-2 ${eligible ? "text-emerald-700" : "text-amber-700"}`}>
-                            IND 2026 quick check
+                            IND 2027 quick check
                         </p>
                         <p className={`text-3xl font-black mb-2 ${eligible ? "text-emerald-900" : "text-amber-900"}`}>
                             {eligible ? "Looks broadly eligible" : "One or more core checks fail"}
@@ -188,7 +188,7 @@ export default function EUBlueCardTool() {
                                 Practical note
                             </p>
                             <p className="text-sm text-slate-700 leading-relaxed">
-                                Unlike the highly skilled migrant route, the EU Blue Card route does not require a recognised sponsor. IND can still request diploma evaluation, proof of work experience and additional documents. These salary amounts are valid from 1 January 2026 up to and including 30 June 2026.
+                                Unlike the highly skilled migrant route, the EU Blue Card route does not require a recognised sponsor. IND can still request diploma evaluation, proof of work experience and additional documents. These salary amounts are effective from 1 January 2027 (excluding 8% holiday allowance).
                             </p>
                         </div>
                     </div>

@@ -14,7 +14,7 @@ import { sendFollowupEmail } from "./followups-mailer.mjs";
 
 export const CV_READY_REMINDER_TYPE = "cv_ready_reminder_v1";
 const VERSION = "cv-ready-reminder-v1";
-export const CV_READY_PRICE = { nl: "€7,95", en: "€7.95" };
+export const CV_READY_PRICE = { nl: "€9,95", en: "€9.95" };
 export const QUIET_HOURS = 3; // wait this long after the last activity on the CV
 export const MIN_COMPLETION_SCORE = 70;
 const SEND_WINDOW = { startHour: 8, endHour: 21 }; // Europe/Amsterdam
@@ -79,7 +79,7 @@ export function buildCvReadyEmail({ language, checkoutStarted, link }) {
 You reached the payment step for your CV, but it wasn't completed. Your CV is still saved in your account:
 ${link}
 
-The PDF is a one-time ${CV_READY_PRICE.en}, paid by card or iDEAL. No subscription.
+The PDF + editable Word (.docx) download is a one-time ${CV_READY_PRICE.en}, paid by iDEAL, Bancontact or card. No subscription.
 
 Did something go wrong at checkout? Reply to this email and I'll help.
 
@@ -95,7 +95,7 @@ ${footer}`,
 Your CV is nearly finished and saved in your account. Pick up where you left off:
 ${link}
 
-When you're happy with it, download the PDF for a one-time ${CV_READY_PRICE.en}. No subscription.
+When you're happy with it, download your PDF + editable Word (.docx) for a one-time ${CV_READY_PRICE.en}. No subscription.
 
 Stuck on something, or not sure about part of your CV? Just reply to this email. I read every reply myself.
 
@@ -114,7 +114,7 @@ ${footer}`,
 Je was bij de betaling voor je cv, maar die is niet afgerond. Je cv staat nog gewoon in je account:
 ${link}
 
-De PDF kost eenmalig ${CV_READY_PRICE.nl} en je betaalt met iDEAL of kaart. Geen abonnement.
+De PDF + bewerkbare Word (.docx) kost eenmalig ${CV_READY_PRICE.nl} en je betaalt met iDEAL, Bancontact of kaart. Geen abonnement.
 
 Ging er iets mis bij het betalen? Antwoord op deze mail, dan help ik je verder.
 
@@ -130,7 +130,7 @@ ${footer}`,
 Je cv is bijna af en staat veilig opgeslagen in je account. Via deze link ga je verder waar je gebleven was:
 ${link}
 
-Ben je tevreden? Dan download je het als PDF voor eenmalig ${CV_READY_PRICE.nl}. Geen abonnement, je zit nergens aan vast.
+Ben je tevreden? Dan download je jouw cv als PDF én bewerkbaar Word (.docx) voor eenmalig ${CV_READY_PRICE.nl}. Geen abonnement, je zit nergens aan vast.
 
 Twijfel je nog over iets, of liep je ergens tegenaan? Antwoord gewoon op deze mail. Ik lees alles zelf.
 

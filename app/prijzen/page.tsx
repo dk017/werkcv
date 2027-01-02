@@ -10,12 +10,12 @@ import {
     formatPricingCheckedAtNl,
     toConsumerCvPricingView,
 } from "@/lib/commercial/consumer-cv-pricing";
-import { cvDownloadPrice, cvDownloadPriceCheckedAt, jobPassPrice, profilePhotoBumpPrice } from "@/lib/site-content";
+import { cvDownloadPrice, cvDownloadPriceCheckedAt, jobPassPrice, profilePhotoBumpPrice, profilePhotoPrice } from "@/lib/site-content";
 
 export const revalidate = 86400;
 
 export const metadata: Metadata = {
-    title: `CV maken kosten: ${cvDownloadPrice.display} eenmalig, geen abonnement | WerkCV`,
+    title: `CV maken kosten: ${cvDownloadPrice.display} per cv, eenmalig betalen | WerkCV`,
     description: `Wat kost een CV maken? Bij WerkCV bouw je gratis en betaal je eenmalig ${cvDownloadPrice.display} bij PDF-download. Geen proefabonnement, maandkosten of automatische verlenging.`,
     keywords: [
         "cv maken kosten",
@@ -37,6 +37,7 @@ export const metadata: Metadata = {
         languages: {
             "nl": "https://werkcv.nl/prijzen",
             "nl-NL": "https://werkcv.nl/prijzen",
+            "nl-BE": "https://werkcv.nl/prijzen",
             "en-NL": "https://werkcv.nl/en/pricing",
             "en": "https://werkcv.nl/en/pricing",
             "x-default": "https://werkcv.nl/prijzen",
@@ -225,14 +226,6 @@ export default function PrijzenPage() {
                         >
                             Maak gratis je CV
                         </TrackedLandingLink>
-                        <TrackedLandingLink
-                            href="/editor?upload=1&startSource=nl_pricing_upload"
-                            trackingLocation="prijzen:header_upload"
-                            trackingLabel="Upload bestaand CV"
-                            className="wk-button wk-button-secondary"
-                        >
-                            Upload bestaand CV
-                        </TrackedLandingLink>
                         <Link href="#prijs" className="wk-button wk-button-secondary">
                             Bekijk wat je krijgt
                         </Link>
@@ -344,6 +337,27 @@ export default function PrijzenPage() {
                                 </p>
                             </div>
                         </div>
+                    </div>
+                    <div className="wk-card mt-6 flex flex-col items-start justify-between gap-4 border border-[var(--wk-border)] bg-[var(--wk-surface-subtle)] p-6 sm:flex-row sm:items-center">
+                        <div>
+                            <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[var(--wk-primary)]">
+                                Optionele uitbreiding · AI Profielfoto Studio
+                            </p>
+                            <h3 className="mt-1 text-lg font-semibold text-[var(--wk-ink)]">
+                                Zakelijke CV- &amp; LinkedIn-profielfoto zonder fotograaf
+                            </h3>
+                            <p className="mt-1 text-sm text-[var(--wk-ink-muted)]">
+                                Voeg direct toe bij je CV-download voor <strong className="text-[var(--wk-ink)]">+{profilePhotoBumpPrice.display}</strong>, of probeer gratis 4 voorbeelden en betaal los <strong className="text-[var(--wk-ink)]">{profilePhotoPrice.display}</strong> eenmalig.
+                            </p>
+                        </div>
+                        <TrackedLandingLink
+                            href="/profielfoto-cv-maken"
+                            trackingLocation="prijzen:profile_photo_card"
+                            trackingLabel="AI Profielfoto proberen"
+                            className="wk-button wk-button-secondary shrink-0 whitespace-nowrap"
+                        >
+                            Bekijk voorbeelden
+                        </TrackedLandingLink>
                     </div>
                     <p className="mt-5 text-center text-xs font-semibold text-[var(--wk-ink-muted)]">
                         Veilig eenmalig afrekenen met iDEAL · Bancontact · Apple Pay · Google Pay · Creditcard

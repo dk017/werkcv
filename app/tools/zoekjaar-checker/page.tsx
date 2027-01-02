@@ -51,11 +51,11 @@ const orientationCvIntentLinks = [
 
 export const metadata: Metadata = {
     alternates: { canonical: "https://werkcv.nl/tools/zoekjaar-checker" },
-    title: "Zoekjaar Checker Netherlands 2026 | WerkCV",
-    description: "Check whether you still fit the Dutch orientation year (zoekjaar) route in 2026. Covers the IND 3-year window, foreign university rules, research basis and repeat-use limits.",
+    title: "Zoekjaar Checker Netherlands 2027 | WerkCV",
+    description: "Check whether you still fit the Dutch orientation year (zoekjaar) route in 2027. Covers the IND 3-year window, foreign university rules, reduced €3,241 HSM threshold and repeat-use limits.",
     keywords: [
         "zoekjaar checker netherlands",
-        "orientation year netherlands 2026",
+        "orientation year netherlands 2027",
         "orientation year highly educated persons",
         "ind zoekjaar requirements",
         "zoekjaar foreign degree netherlands",
@@ -96,7 +96,7 @@ export default function ZoekjaarCheckerPage() {
                                 Expat
                             </span>
                             <span className="text-xs font-black uppercase tracking-wide bg-slate-100 text-slate-700 px-3 py-1 border border-slate-300 rounded-full">
-                                Updated March 11, 2026
+                                Updated January 2, 2027
                             </span>
                         </div>
                         <h1 className="text-3xl sm:text-5xl font-black text-slate-900 mb-4 leading-tight">

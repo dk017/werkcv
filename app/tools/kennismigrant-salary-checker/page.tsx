@@ -9,8 +9,8 @@ import KennismigrantSalaryTool from "./KennismigrantSalaryTool";
 
 const faqItems = [
     {
-        question: "What is the highly skilled migrant salary threshold in the Netherlands in 2026?",
-        answer: "From January 1, 2026 up to and including June 30, 2026, the IND thresholds are EUR 5,942 gross per month for applicants aged 30 or over, EUR 4,357 for applicants under 30, and EUR 3,122 for the reduced salary criterion.",
+        question: "What is the highly skilled migrant salary threshold in the Netherlands in 2027?",
+        answer: "Effective January 1, 2027, the IND thresholds are EUR 6,168 gross per month for applicants aged 30 or over, EUR 4,523 for applicants under 30, and EUR 3,241 for the reduced salary criterion (excluding 8% holiday allowance).",
     },
     {
         question: "Does holiday allowance count toward the threshold?",
@@ -56,12 +56,12 @@ const migrationCvIntentLinks = [
 
 export const metadata: Metadata = {
     alternates: { canonical: "https://werkcv.nl/tools/kennismigrant-salary-checker" },
-    title: "Highly Skilled Migrant Salary Checker Netherlands 2026 | WerkCV",
-    description: "Check the IND 2026 salary thresholds for the Dutch highly skilled migrant route. Includes under-30, 30+ and reduced salary criterion checks.",
+    title: "Highly Skilled Migrant Salary Checker Netherlands 2027 | WerkCV",
+    description: "Check the official IND 2027 salary thresholds for the Dutch highly skilled migrant route. Includes under-30 (€4,523), 30+ (€6,168) and reduced criterion (€3,241) checks.",
     keywords: [
-        "highly skilled migrant salary 2026",
+        "highly skilled migrant salary 2027",
         "kennismigrant salary check netherlands",
-        "IND salary threshold 2026",
+        "IND salary threshold 2027",
         "recognized sponsor netherlands",
         "highly skilled migrant netherlands salary",
     ],
@@ -101,7 +101,7 @@ export default function KennismigrantSalaryCheckerPage() {
                                 Expat
                             </span>
                             <span className="text-xs font-black uppercase tracking-wide bg-slate-100 text-slate-700 px-3 py-1 border border-slate-300 rounded-full">
-                                Updated March 11, 2026
+                                Updated January 2, 2027
                             </span>
                         </div>
                         <h1 className="text-3xl sm:text-5xl font-black text-slate-900 mb-4 leading-tight">
@@ -113,9 +113,9 @@ export default function KennismigrantSalaryCheckerPage() {
 
                         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mt-6">
                             {[
-                                ["30+ threshold", "EUR 5,942", "gross per month excl. holiday allowance"],
-                                ["Under-30 threshold", "EUR 4,357", "gross per month excl. holiday allowance"],
-                                ["Reduced criterion", "EUR 3,122", "for qualifying recent-graduate routes"],
+                                ["30+ threshold", "EUR 6,168", "gross per month excl. holiday allowance"],
+                                ["Under-30 threshold", "EUR 4,523", "gross per month excl. holiday allowance"],
+                                ["Reduced criterion", "EUR 3,241", "for qualifying recent-graduate routes"],
                             ].map(([label, value, note]) => (
                                 <div key={label} className="bg-white border-2 border-black p-4 shadow-[4px_4px_0px_0px_rgba(0,0,0,1)]">
                                     <p className="text-[11px] font-black uppercase tracking-wide text-slate-500 mb-1">{label}</p>
@@ -180,7 +180,7 @@ export default function KennismigrantSalaryCheckerPage() {
                         {
                             href: "/tools/eu-blue-card-checker",
                             title: "EU Blue Card checker",
-                            description: "Compare the Blue Card route with the highly skilled migrant route using current 2026 thresholds.",
+                            description: "Compare the Blue Card route with the highly skilled migrant route using current 2027 thresholds.",
                             badge: "Expat",
                         },
                         {

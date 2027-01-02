@@ -6,7 +6,7 @@ import { thresholdsFor } from "@/lib/sponsor/thresholds";
 
 type RouteType = "under_30" | "age_30_plus" | "reduced";
 
-const { amounts } = thresholdsFor();
+const { year: thresholdYear, amounts } = thresholdsFor();
 const thresholdMap: Record<RouteType, number> = {
     under_30: amounts.hsmUnder30,
     age_30_plus: amounts.hsm30,
@@ -82,7 +82,7 @@ export default function KennismigrantSalaryTool() {
                             <input
                                 value={grossMonthlySalary}
                                 onChange={(event) => setGrossMonthlySalary(event.target.value)}
-                                placeholder="for example 5900"
+                                placeholder="for example 6200"
                                 className={inputClass}
                                 inputMode="decimal"
                             />
@@ -118,7 +118,7 @@ export default function KennismigrantSalaryTool() {
                 <div className="space-y-5">
                     <div className={`border-2 rounded-xl p-5 ${result.meetsSalary && result.hasRecognizedSponsor ? "bg-emerald-50 border-emerald-300" : "bg-amber-50 border-amber-300"}`}>
                         <p className={`text-xs font-black uppercase tracking-wide mb-2 ${result.meetsSalary && result.hasRecognizedSponsor ? "text-emerald-700" : "text-amber-700"}`}>
-                            IND 2026 salary check
+                            IND {thresholdYear} salary check
                         </p>
                         <p className={`text-3xl font-black mb-2 ${result.meetsSalary && result.hasRecognizedSponsor ? "text-emerald-900" : "text-amber-900"}`}>
                             {result.meetsSalary && result.hasRecognizedSponsor ? "Likely salary-compliant" : "Not fully compliant yet"}
@@ -148,7 +148,7 @@ export default function KennismigrantSalaryTool() {
                             Important note
                         </p>
                         <p className="text-sm text-slate-700 leading-relaxed">
-                            These amounts are the IND thresholds valid from 1 January 2026 up to and including 30 June 2026. This tool only checks salary threshold and recognised sponsor status. IND also assesses whether the reduced criterion truly applies and whether your salary is market conform.
+                            These amounts are the IND thresholds effective from 1 January {thresholdYear} (excluding 8% holiday allowance). This tool only checks salary threshold and recognised sponsor status. IND also assesses whether the reduced criterion truly applies and whether your salary is market conform.
                         </p>
                     </div>
 

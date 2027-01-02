@@ -9,8 +9,8 @@ import EUBlueCardTool from "./EUBlueCardTool";
 
 const faqItems = [
     {
-        question: "What is the EU Blue Card salary threshold in the Netherlands in 2026?",
-        answer: "From January 1, 2026 up to and including June 30, 2026, the standard Dutch EU Blue Card threshold is EUR 5,942 gross per month excluding holiday allowance. A reduced threshold of EUR 4,754 applies to qualifying recent graduates.",
+        question: "What is the EU Blue Card salary threshold in the Netherlands in 2027?",
+        answer: "Effective January 1, 2027, the standard Dutch EU Blue Card threshold is EUR 6,168 gross per month excluding holiday allowance. A reduced threshold of EUR 4,935 applies to qualifying recent graduates.",
     },
     {
         question: "How long must the contract be for an EU Blue Card?",
@@ -51,10 +51,10 @@ const blueCardCvIntentLinks = [
 
 export const metadata: Metadata = {
     alternates: { canonical: "https://werkcv.nl/tools/eu-blue-card-checker" },
-    title: "EU Blue Card Checker Netherlands 2026 | WerkCV",
-    description: "Check whether a Dutch job offer broadly fits the EU Blue Card route in 2026. Includes current salary threshold, 6-month contract rule and qualification check.",
+    title: "EU Blue Card Checker Netherlands 2027 | WerkCV",
+    description: "Check whether a Dutch job offer broadly fits the EU Blue Card route in 2027. Includes current IND salary threshold (€6,168 standard / €4,935 reduced), 6-month contract rule and qualification check.",
     keywords: [
-        "eu blue card netherlands 2026",
+        "eu blue card netherlands 2027",
         "eu blue card salary netherlands",
         "blue card checker netherlands",
         "ind eu blue card salary threshold",
@@ -96,7 +96,7 @@ export default function EUBlueCardCheckerPage() {
                                 Expat
                             </span>
                             <span className="text-xs font-black uppercase tracking-wide bg-slate-100 text-slate-700 px-3 py-1 border border-slate-300 rounded-full">
-                                Updated March 11, 2026
+                                Updated January 2, 2027
                             </span>
                         </div>
                         <h1 className="text-3xl sm:text-5xl font-black text-slate-900 mb-4 leading-tight">
@@ -108,8 +108,8 @@ export default function EUBlueCardCheckerPage() {
 
                         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mt-6">
                             {[
-                                ["Standard threshold", "EUR 5,942", "gross per month excl. holiday allowance"],
-                                ["Reduced threshold", "EUR 4,754", "for qualifying recent graduates"],
+                                ["Standard threshold", "EUR 6,168", "gross per month excl. holiday allowance"],
+                                ["Reduced threshold", "EUR 4,935", "for qualifying recent graduates"],
                                 ["Contract rule", "At least 6 months", "shorter contracts usually fail"],
                             ].map(([label, value, note]) => (
                                 <div key={label} className="bg-white border-2 border-black p-4 shadow-[4px_4px_0px_0px_rgba(0,0,0,1)]">

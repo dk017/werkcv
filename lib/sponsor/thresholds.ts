@@ -8,6 +8,7 @@ export type SalaryThresholds = Record<SalaryRoute, number>;
 
 export const SALARY_THRESHOLDS: Record<string, SalaryThresholds> = {
   "2026": { hsm30: 5942, hsmUnder30: 4357, reduced: 3122, blueCard: 5942 },
+  "2027": { hsm30: 6168, hsmUnder30: 4523, reduced: 3241, blueCard: 6168 },
 };
 
 export const SALARY_ROUTE_LABELS: Record<SalaryRoute, string> = {

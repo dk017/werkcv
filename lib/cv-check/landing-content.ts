@@ -2,7 +2,7 @@ import { cvDownloadPrice } from "@/lib/site-content";
 import type { CvCheckLocale } from "./types";
 
 /** Shown as "Laatst bijgewerkt" on the CV-check pages; update when the copy or checks change. */
-export const CV_CHECK_PAGE_UPDATED = { iso: "2026-09-26", nl: "26 september 2026", en: "26 September 2026" } as const;
+export const CV_CHECK_PAGE_UPDATED = { iso: "2027-01-02", nl: "2 januari 2027", en: "2 January 2027" } as const;
 
 export type CvCheckLandingVariant = "general" | "vacancy";
 
@@ -306,10 +306,10 @@ export const CV_CHECK_LANDINGS: Record<"nlGeneral" | "nlVacancy" | "enGeneral" |
       { label: "Home", href: "/" },
       { label: "CV-check", href: "/cv-check" },
     ],
-    eyebrow: "Gratis cv-check en ATS checker",
-    h1: "Gratis cv-check met AI: zie wat systemen en recruiters uit je cv halen",
+    eyebrow: "Gratis cv-check en ATS checker voor Nederlandse vacatures",
+    h1: "Gratis cv-check met AI voor Nederlandse vacatures: zie wat ATS en recruiters lezen",
     intro:
-      "Upload je cv en zie binnen een minuut wat een sollicitatiesysteem (ATS) uit je cv leest, welke punten je als eerste verbetert en of je cv past bij Nederlandse gewoontes. Plak je een vacature, dan zie je per eis of je cv die aantoont. Gratis, zonder account, en je cv wordt niet opgeslagen.",
+      "Upload je cv en zie binnen een minuut of je cv klaar is voor Nederlandse vacatures: wat een sollicitatiesysteem (ATS) uitleest, welke punten je als eerste verbetert en of je cv past bij Nederlandse conventies (taalniveaus, mbo/hbo/wo, VOG/BIG). Plak je een vacature, dan zie je per eis of je cv die aantoont. Gratis, zonder account, en je cv wordt niet opgeslagen.",
     pills: ["Gratis, zonder account", "Je cv wordt niet opgeslagen", "Pdf, Word of geplakte tekst", "Nederlandse regels: taalniveau, mbo/hbo, VOG"],
     switchLink: { href: "/cv-check/vacature", label: "Wil je vooral je cv vergelijken met een vacature? Ga naar de vacature-check" },
     whatWeCheckNote:

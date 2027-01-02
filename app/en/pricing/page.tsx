@@ -3,7 +3,7 @@ import Footer from "@/components/Footer";
 import TrackedLandingLink from "@/components/analytics/TrackedLandingLink";
 import MobileStickyCta from "@/components/landing/MobileStickyCta";
 import { FAQJsonLd, JsonLd } from "@/components/seo/JsonLd";
-import { cvDownloadPrice, jobPassPrice, profilePhotoBumpPrice } from "@/lib/site-content";
+import { cvDownloadPrice, jobPassPrice, profilePhotoBumpPrice, profilePhotoPrice } from "@/lib/site-content";
 import { buildEnglishMetadata } from "../metadata";
 
 const pagePath = "/en/pricing" as const;
@@ -273,6 +273,30 @@ export default function EnglishPricingPage() {
               </div>
             </div>
           </div>
+          <div className="wk-card mt-6 flex flex-col items-start justify-between gap-4 border border-[var(--wk-border)] bg-[var(--wk-surface-subtle)] p-6 sm:flex-row sm:items-center">
+            <div>
+              <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[var(--wk-primary)]">
+                Optional Add-On · AI Profile Photo Studio
+              </p>
+              <h3 className="mt-1 text-lg font-semibold text-[var(--wk-ink)]">
+                Professional Dutch CV &amp; LinkedIn headshot without a photographer
+              </h3>
+              <p className="mt-1 text-sm text-[var(--wk-ink-muted)]">
+                Add at CV checkout for <strong className="text-[var(--wk-ink)]">+{profilePhotoBumpPrice.displayEn}</strong>, or preview 4 studio photos free and unlock standalone for <strong className="text-[var(--wk-ink)]">{profilePhotoPrice.displayEn}</strong> one-time.
+              </p>
+            </div>
+            <TrackedLandingLink
+              href="/en/profile-photo"
+              trackingLocation="en_pricing:profile_photo_card"
+              trackingLabel="Try AI Profile Photo"
+              className="wk-button wk-button-secondary shrink-0 whitespace-nowrap"
+            >
+              Preview photos free
+            </TrackedLandingLink>
+          </div>
+          <p className="mt-5 text-center text-xs font-semibold text-[var(--wk-ink-muted)]">
+            One-time checkout via iDEAL · Bancontact · Apple Pay · Google Pay · Credit Card
+          </p>
         </div>
       </section>
 
@@ -324,9 +348,8 @@ export default function EnglishPricingPage() {
               </div>
               <h2 className="text-2xl font-semibold text-[var(--wk-ink)]">Payment methods</h2>
               <p className="mt-3 leading-7 text-[var(--wk-ink-muted)]">
-                Payment, VAT receipt, and billing are handled in a secure checkout hosted by{" "}
-                <strong>Dodo Payments</strong> (this name, or &ldquo;DODO&rdquo;, also appears on
-                your bank statement). The final available methods are shown at checkout.
+                Payment is handled in a secure checkout hosted by our configured payment provider.
+                The final available methods are shown there.
               </p>
               <p className="mt-4 text-sm leading-6 text-[var(--wk-ink-muted)]">
                 Methods vary by country, device, bank, currency and provider configuration. iDEAL,
