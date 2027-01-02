@@ -11,6 +11,7 @@ import {
   exchangeGoogleCodeForVerifiedEmail,
   getGoogleCallbackUrl,
   getGoogleOAuthConfig,
+  getPublicAppOrigin,
   GOOGLE_OAUTH_COOKIE_NAME,
 } from "@/lib/google-oauth";
 
@@ -39,7 +40,7 @@ function redirectToLoginError(origin: string, next: string, locale: "nl" | "en")
 }
 
 export async function GET(request: NextRequest) {
-  const origin = request.nextUrl.origin;
+  const origin = getPublicAppOrigin(request.nextUrl.origin, request.headers);
   const config = getGoogleOAuthConfig();
   const stateCookie = decodeGoogleOAuthStateCookie(
     request.cookies.get(GOOGLE_OAUTH_COOKIE_NAME)?.value,
@@ -66,7 +67,7 @@ export async function GET(request: NextRequest) {
   }
 
   try {
-    const redirectUri = getGoogleCallbackUrl(origin);
+    const redirectUri = getGoogleCallbackUrl(request.nextUrl.origin, request.headers);
     const verified = await exchangeGoogleCodeForVerifiedEmail({
       code,
       codeVerifier: stateCookie.codeVerifier,

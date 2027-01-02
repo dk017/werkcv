@@ -26,12 +26,34 @@ export function isGoogleOAuthConfigured(): boolean {
   return getGoogleOAuthConfig() !== null;
 }
 
-export function getGoogleCallbackUrl(requestOrigin: string): string {
+export function getPublicAppOrigin(
+  requestOrigin: string,
+  headers?: Pick<Headers, "get">,
+): string {
   const configuredBase = process.env.NEXT_PUBLIC_APP_URL?.trim().replace(/\/+$/, "");
-  const base = process.env.NODE_ENV === "production" && configuredBase
-    ? configuredBase
-    : requestOrigin.replace(/\/+$/, "");
-  return `${base}/api/auth/google/callback`;
+  if (process.env.NODE_ENV === "production" && configuredBase) {
+    return configuredBase;
+  }
+
+  const forwardedHost = headers?.get("x-forwarded-host")?.split(",")[0]?.trim();
+  const host = forwardedHost || headers?.get("host")?.split(",")[0]?.trim();
+  if (host && !host.startsWith("0.0.0.0") && !host.startsWith("[::]")) {
+    const forwardedProto = headers?.get("x-forwarded-proto")?.split(",")[0]?.trim();
+    const proto = forwardedProto || (host.startsWith("localhost") || host.startsWith("127.0.0.1") ? "http" : "https");
+    return `${proto}://${host}`;
+  }
+
+  if (configuredBase) {
+    return configuredBase;
+  }
+  return requestOrigin.replace(/\/+$/, "");
+}
+
+export function getGoogleCallbackUrl(
+  requestOrigin: string,
+  headers?: Pick<Headers, "get">,
+): string {
+  return `${getPublicAppOrigin(requestOrigin, headers)}/api/auth/google/callback`;
 }
 
 export function generatePkcePair(): { codeVerifier: string; codeChallenge: string } {
